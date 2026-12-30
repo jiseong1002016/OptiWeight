@@ -123,14 +123,35 @@ def recurrent_drift_bound(systems: int = 200, horizon: int = 25) -> Dict[str, fl
     return {"systems": systems, "bound_excess": float(excess), "largest_drift_over_bound": float(tightest)}
 
 
+def _reflector(x: np.ndarray) -> np.ndarray:
+    v = x.copy()
+    v[0] += np.copysign(np.linalg.norm(x), x[0])
+    return np.eye(len(v)) - 2 * np.outer(v, v) / (v @ v)
+
+
+def _bidiagonal_null_basis(readout: np.ndarray) -> np.ndarray:
+    rows, cols = readout.shape
+    reduced, basis = readout.copy(), np.eye(cols)
+    for i in range(rows):
+        right = _reflector(reduced[i, i:])
+        reduced[i:, i:] = reduced[i:, i:] @ right
+        basis[:, i:] = basis[:, i:] @ right
+        if i + 2 < rows:
+            left = _reflector(reduced[i + 1:, i])
+            reduced[i + 1:, i:] = left @ reduced[i + 1:, i:]
+    return basis[:, rows:]
+
+
 def in_place_versus_appended() -> Dict[str, Any]:
     """Null space of a rank-5 readout, with 64 hidden units whose tanh activations span everything."""
     rng = np.random.default_rng(0)
     H, W = 64, rng.normal(size=(5, 64))
     h = np.tanh(rng.normal(size=(4000, 12)) @ rng.normal(size=(12, H)))
-    null = np.linalg.svd(W)[2][5:].T[:, :3]
+    null = _bidiagonal_null_basis(W)[:, :3]
+    pinv = np.linalg.pinv(W)
+    null -= pinv @ (W @ null)
     patch = rng.normal(size=(5, 3))
-    in_row = h @ np.linalg.pinv(W) @ W  # what the extra hypothesis U_base in row(W_base) would mean
+    in_row = h @ pinv @ W
     appended = np.hstack([h, np.zeros((len(h), 3))]) @ np.hstack([np.zeros((5, H)), patch]).T
     return {"hidden_units": H, "readout_rank": 5, "null_dim": H - 5, "activation_rank": int(np.linalg.matrix_rank(h)),
             "orthogonality_residual": float(np.abs(patch @ null.T @ W.T).max()),

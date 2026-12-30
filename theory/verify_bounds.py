@@ -1442,7 +1442,7 @@ def verify_theorem4() -> Dict[str, Any]:
 
     perturbation_tests: List[Dict[str, Any]] = []
     # Unit direction in base row-space for controlled orthogonality leak
-    u_row_leak = P_row_basis[:, 0]  # unit vector in row(W_base)
+    u_row_leak = -np.copysign(1.0, P_row_basis[0, 0]) * P_row_basis[:, 0]
     u_out_dir = np.array([1.0, 0.0, 0.0])
     # Unit direction in null-space for controlled gate leak
     v_null_dir = np.zeros(H)
