@@ -2,9 +2,9 @@
 
 **写下控制规格，得到一个尽量少用权重、能运行求解器的稀疏网络。**
 
-[![OptiWeight 影片：RaiSim 中的四项机器人控制实验](media/cinema_v2/teaser_OptiWeight_cinema_v2_preview.gif)](media/cinema_v2/teaser_OptiWeight_cinema_v2.mp4)
+[![OptiWeight 影片：RaiSim 中的四项机器人控制实验](media/teaser_preview.gif)](media/teaser.mp4)
 
-[观看影片（57.7 秒）](media/cinema_v2/teaser_OptiWeight_cinema_v2.mp4) · [RaiSim 原生 OpenGL 片段（22.7 秒）](media/raisim_native/raisim_native_proof.mp4) · [编译器介绍（28 秒）](media/teaser_OptiWeight_28s.mp4)
+[观看影片（57.7 秒）](media/teaser.mp4) · [RaiSim 原生 OpenGL 片段（22.7 秒）](media/raisim_native.mp4)
 
 [在线演示](https://jiseong1002016.github.io/OptiWeight) · [预印本 PDF](paper/OptiWeight.pdf) · [结果报告（英文）](REPORT.md) · [English](README.md)
 
@@ -33,7 +33,7 @@ RaiSim 2.17.0，Kinova 六关节机械臂加 Robotiq 2F-85 夹爪，`FORCE_AND_T
 
 影片中机器人和物体的运动来自 RaiSim 日志，由 Blender 渲染。权重图形为示意。原生片段由 RaiSim 自带的 OpenGL 渲染器实时绘制，展示的是另外三个较早的任务，网络分别有 86、184 和 57 个权重，不是上面的四项实验。
 
-[全部种子的完整结果（英文）](results/four_demos_v2_summary.md) · [原始基准数据](results/four_demos_v2_benchmark.json)。实验代码尚未放入本仓库。
+[全部种子的完整结果（英文）](results/demos_summary.md) · [原始基准数据](results/demos_benchmark.json) · [实验代码](optiweight/demos)。重新运行实验（约 55 分钟）：安装 RaiSim 2.17 和 `raisimpy`，将 `OPTIWEIGHT_RAISIM_RSC` 设为 RaiSim 的 `rsc` 目录（如果 `raisimpy` 不在 Python 路径中，再将 `OPTIWEIGHT_RAISIMPY` 设为它所在的目录），然后执行 `python -m optiweight.demos.run_all`。
 
 ## 与达到同等表现的最轻训练网络相比，权重减少多少？
 
@@ -72,13 +72,18 @@ RaiSim 2.17.0，Kinova 六关节机械臂加 Robotiq 2F-85 夹爪，`FORCE_AND_T
 
 ```bash
 git clone https://github.com/jiseong1002016/OptiWeight && cd OptiWeight
-pip install -e .
+pip install -e ".[test]"
+python -m wsp_compile.cli --help
+pytest
+```
+
+测试需要 g++ 和 pdflatex。下面的命令会编译一个安全滤波器，生成 C++17 头文件，再用 g++ 构建，并与 PyTorch 的输出对比：
+
+```bash
 optiweight export-cpp --spec cbf --out Filter.hpp --verify
 ```
 
-最后一条命令会编译一个安全滤波器，生成 C++17 头文件，再用 g++ 构建，并与 PyTorch 的输出对比。
-
-命令名是 `optiweight`，Python 模块名是 `wsp_compile`：
+命令名是 `optiweight`，与 `python -m wsp_compile.cli` 相同。Python 模块名是 `wsp_compile`：
 
 ```python
 import torch
@@ -111,21 +116,18 @@ INT8 也要谨慎。编译器会加入余量，并重新检查 INT8 网络。如
 
 “权重空间编程”一词来自 [Takehi 等（2026 年 11 月，博客）](https://rikiyat.github.io/blog/weight-space-programming/)。[Elsayed 等（2026 年 12 月，预印本）](https://arxiv.org/abs/2612.41432) 的 LoopedWSP 研究算法推理。OptiWeight 将多种控制规格、输出检查、INT8 复查和 C++17 导出整合到一个接口中。
 
-### 中文社交平台文案（草稿）
-
-OptiWeight 将已知模型的控制规格编译成稀疏网络，可复查 INT8 并导出 C++17。仿真中，73 种训练配置均未在两组测试上同时匹配动作误差和违反率。仅比较抓取力违反率，手工网络 22 NNZ 对带输出裁剪的训练网络 252 NNZ，少 91.27%（各运行一次，每步 21 对 228 个稀疏 MAC）。默认编译器另计。独立对偶计时中手写 C++ 更快。
-
-相关工作见上文链接。约束优化与机器人控制沿用 Kennedy 与 Chua（1988）、Bouzerdoum 与 Pattison（1993）、Zhang、Wang 与 Xia（2003）、Xia、Wang 与 Fok（2004）等研究。控制律与求解器参考 Karg 与 Lucia、Schulze Darup、ReLU-QP、Lupu 与 Necoara、Beylunioglu 等及 TinyMPC。编译与修复参考 Tracr、ALTA、Progressive Neural Networks、REASSURE、Stranghöner 等、Takehi 等和 Elsayed 等的 LoopedWSP。
-
 ## 仓库内容
 
 - `wsp_compile/`：编译器、检查、INT8 量化、C++17 导出和测试
+- `optiweight/demos/`：四项 RaiSim 实验
+- `results/`：实验结果和原始数据
+- `tests/`：实验测试
 - `theory/`：[定理与证明（英文）](theory/THEOREMS_AND_PROOFS.md)、数值验证和测试
 - `examples/`：两个 notebook
 - `docs/`：项目主页和浏览器演示
 - `paper/`：预印本
 
-运行测试：`pip install -e ".[test]"`，然后执行 `pytest`。需要 g++ 和 pdflatex，大约两分钟。测试覆盖编译器和理论部分。基准实验的训练脚本、抓取控制器以及Raisin 回放插件不包含在本仓库中。
+测试覆盖编译器、理论部分和四项实验。未安装 RaiSim 或未设置 `OPTIWEIGHT_RAISIM_RSC` 时会跳过实验测试。减重基准的训练脚本、抓取控制器以及 Raisin 回放插件不包含在本仓库中。
 
 ## RaiSim
 

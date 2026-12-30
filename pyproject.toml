@@ -23,7 +23,7 @@ Homepage = "https://jiseong1002016.github.io/OptiWeight"
 Repository = "https://github.com/jiseong1002016/OptiWeight"
 
 [tool.hatch.build.targets.wheel]
-packages = ["wsp_compile"]
+packages = ["wsp_compile", "optiweight"]
 
 [tool.pytest.ini_options]
-testpaths = ["wsp_compile/tests", "theory/tests"]
+testpaths = ["wsp_compile/tests", "theory/tests", "tests"]

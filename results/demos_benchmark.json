@@ -3128,7 +3128,7 @@
  },
  "logs": [
   {
-   "file": "raisim_v2_logs/demo1_optiweight.npz",
+   "file": "raisim_logs/demo1_optiweight.npz",
    "controller": "compiled",
    "frames": 2100,
    "objects": 1,
@@ -3151,7 +3151,7 @@
    "seed": 42
   },
   {
-   "file": "raisim_v2_logs/demo1_pruned_collapse.npz",
+   "file": "raisim_logs/demo1_pruned_collapse.npz",
    "controller": "lightest trained net pruned to the compiled size",
    "frames": 2100,
    "objects": 1,
@@ -3174,7 +3174,7 @@
    "seed": 42
   },
   {
-   "file": "raisim_v2_logs/demo2_optiweight_clean.npz",
+   "file": "raisim_logs/demo2_optiweight_clean.npz",
    "seed": 44,
    "controller": "priority filter written from zero",
    "frames": 3001,
@@ -3191,7 +3191,7 @@
    }
   },
   {
-   "file": "raisim_v2_logs/demo2_trained_fail.npz",
+   "file": "raisim_logs/demo2_trained_fail.npz",
    "seed": 44,
    "controller": "lightest trained net pruned to the compiled size, fine-tuned",
    "frames": 3001,
@@ -3208,7 +3208,7 @@
    }
   },
   {
-   "file": "raisim_v2_logs/demo2_unfiltered_smash.npz",
+   "file": "raisim_logs/demo2_unfiltered_smash.npz",
    "seed": 44,
    "controller": "nominal command, no filter",
    "frames": 3001,
@@ -3225,7 +3225,7 @@
    }
   },
   {
-   "file": "raisim_v2_logs/demo3_fused.npz",
+   "file": "raisim_logs/demo3_fused.npz",
    "controller": "fused",
    "frames": 2501,
    "objects": 1,
@@ -3242,7 +3242,7 @@
    "seed": 42
   },
   {
-   "file": "raisim_v2_logs/demo3_parallel.npz",
+   "file": "raisim_logs/demo3_parallel.npz",
    "controller": "parallel",
    "frames": 2501,
    "objects": 1,
@@ -3259,7 +3259,7 @@
    "seed": 42
   },
   {
-   "file": "raisim_v2_logs/demo4_patched_safe.npz",
+   "file": "raisim_logs/demo4_patched_safe.npz",
    "controller": "patched",
    "frames": 2100,
    "objects": 1,
@@ -3282,7 +3282,7 @@
    "seed": 42
   },
   {
-   "file": "raisim_v2_logs/demo4_unpatched_fail.npz",
+   "file": "raisim_logs/demo4_unpatched_fail.npz",
    "controller": "base",
    "frames": 2100,
    "objects": 1,

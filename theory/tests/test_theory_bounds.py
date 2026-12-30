@@ -371,7 +371,7 @@ def test_published_receipt_is_reproduced(run) -> None:
 # =============================================================================
 # Documents
 # =============================================================================
-@pytest.mark.parametrize("name", ["THEOREMS_AND_PROOFS.md", "theorems_paper2.tex"])
+@pytest.mark.parametrize("name", ["THEOREMS_AND_PROOFS.md", "theorems.tex"])
 def test_documents_state_corrected_claims_and_measured_numbers(name: str) -> None:
     text = (THEORY_DIR / name).read_text(encoding="utf-8")
     for phrase in RETRACTED:
@@ -399,7 +399,7 @@ def test_documents_state_corrected_claims_and_measured_numbers(name: str) -> Non
 
 
 def test_latex_compiles_cleanly_in_two_passes(tmp_path: Path) -> None:
-    for name in ("theorems_paper2.tex", "theorems_standalone.tex"):
+    for name in ("theorems.tex", "theorems_standalone.tex"):
         shutil.copy(THEORY_DIR / name, tmp_path)
     for _ in range(2):
         p = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "theorems_standalone.tex"],

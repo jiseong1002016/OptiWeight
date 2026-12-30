@@ -9,3 +9,5 @@ dist/
 .ipynb_checkpoints/
 *.log
 *.aux
+results/raisim_logs/
+media/*/

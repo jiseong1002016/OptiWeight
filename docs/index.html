@@ -8,7 +8,7 @@
 <meta property="og:title" content="OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications">
 <meta property="og:description" content="Compile known-model control tasks into sparse ReLU/GRU networks. Compare storage, solver loops, error and feasibility in simulation.">
 <meta property="og:url" content="https://jiseong1002016.github.io/OptiWeight/">
-<meta property="og:image" content="https://jiseong1002016.github.io/OptiWeight/media/poster_cinema_v2.png">
+<meta property="og:image" content="https://jiseong1002016.github.io/OptiWeight/media/poster.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Open-source Weight-Space Programming infrastructure for small control specifications, with output checks, INT8 re-checking and C++17 export.">
 <link rel="icon" href="data:,">
@@ -135,7 +135,6 @@ footer code { font-size: 13px; }
 .links a.main { background: var(--wsp-deep); color: #fff; }
 .links a:hover { text-decoration: underline; }
 .about { padding-top: 40px; padding-bottom: 8px; max-width: 1112px; }
-.about video { display: block; width: 100%; height: auto; border-radius: 12px; background: #11161c; }
 .scope { color: var(--ink-2); font-size: 15px; margin: -16px 0 22px; }
 .lead strong { display: block; color: var(--ink); margin-bottom: 4px; }
 #weight-reduction { padding-bottom: 38px; scroll-margin-top: 20px; }
@@ -195,10 +194,10 @@ footer code { font-size: 13px; }
 
     <figure class="film" id="raisim-video">
       <div class="seg" role="group" aria-label="Video">
-        <button type="button" data-src="media/teaser_OptiWeight_cinema_v2.mp4" data-poster="media/poster_cinema_v2.png" data-label="OptiWeight film" data-note="film-note" aria-pressed="true">Film · 57.7 s</button>
-        <button type="button" data-src="media/raisim_native_proof.mp4" data-poster="media/poster_raisim_native.png" data-label="RaiSim native OpenGL clip" data-note="native-note" aria-pressed="false">RaiSim native OpenGL · 22.7 s</button>
+        <button type="button" data-src="media/teaser.mp4" data-poster="media/poster.png" data-label="OptiWeight film" data-note="film-note" aria-pressed="true">Film · 57.7 s</button>
+        <button type="button" data-src="media/raisim_native.mp4" data-poster="media/poster_raisim_native.png" data-label="RaiSim native OpenGL clip" data-note="native-note" aria-pressed="false">RaiSim native OpenGL · 22.7 s</button>
       </div>
-      <video id="film-player" controls playsinline preload="none" aria-label="OptiWeight film" poster="media/poster_cinema_v2.png" src="media/teaser_OptiWeight_cinema_v2.mp4"></video>
+      <video id="film-player" controls playsinline preload="none" aria-label="OptiWeight film" poster="media/poster.png" src="media/teaser.mp4"></video>
       <figcaption id="film-note">Robot and object motion comes from RaiSim logs, rendered in Blender. The weight graphics are illustrations.</figcaption>
       <figcaption id="native-note" hidden>Drawn live by RaiSim’s own OpenGL renderer, played at 0.6× speed. Three separate, earlier tasks with networks of 86, 184 and 57 weights, not the four demos. Runs are placed side by side with added captions.</figcaption>
     </figure>
@@ -260,7 +259,7 @@ footer code { font-size: 13px; }
       <p class="hint">A stand-in network the same size as our grasp policy, trained without the limits. A hand-written clamp computes the same function. The 44-weight patch elsewhere on this page is a separate experiment.</p>
     </article>
   </div>
-  <p class="hint">The 147 kPa pressure limit is judged on both pads averaged, with a 20 ms filter. With our compressed and patched nets, raw single-pad peaks reach 247 kPa, for at most 2 control steps per run. <a href="https://github.com/jiseong1002016/OptiWeight/blob/main/results/four_demos_v2_summary.md">Full results for all seeds</a></p>
+  <p class="hint">The 147 kPa pressure limit is judged on both pads averaged, with a 20 ms filter. With our compressed and patched nets, raw single-pad peaks reach 247 kPa, for at most 2 control steps per run. <a href="https://github.com/jiseong1002016/OptiWeight/blob/main/results/demos_summary.md">Full results for all seeds</a></p>
 </section>
 
 <section class="wrap" id="weight-reduction" aria-labelledby="weight-heading">
@@ -522,8 +521,6 @@ footer code { font-size: 13px; }
 </main>
 
 <section class="wrap about" id="about">
-  <h2>Compiler overview · 28 seconds</h2>
-  <video controls muted playsinline preload="none" poster="media/teaser_poster.png" src="media/teaser_OptiWeight_28s.mp4"></video>
   <div class="two">
     <div>
       <h2>Scope and limits</h2>

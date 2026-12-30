@@ -2,9 +2,9 @@
 
 **Write a control specification. Get a minimal-weight sparse network that runs the solver.**
 
-[![OptiWeight film: four robot control demos in RaiSim](media/cinema_v2/teaser_OptiWeight_cinema_v2_preview.gif)](media/cinema_v2/teaser_OptiWeight_cinema_v2.mp4)
+[![OptiWeight film: four robot control demos in RaiSim](media/teaser_preview.gif)](media/teaser.mp4)
 
-[Watch the film (57.7 s)](media/cinema_v2/teaser_OptiWeight_cinema_v2.mp4) · [RaiSim native OpenGL clip (22.7 s)](media/raisim_native/raisim_native_proof.mp4) · [Compiler overview (28 s)](media/teaser_OptiWeight_28s.mp4)
+[Watch the film (57.7 s)](media/teaser.mp4) · [RaiSim native OpenGL clip (22.7 s)](media/raisim_native.mp4)
 
 [Browser playground](https://jiseong1002016.github.io/OptiWeight) · [Preprint (PDF)](paper/OptiWeight.pdf) · [Results](REPORT.md) · [中文](README_zh.md)
 
@@ -33,7 +33,7 @@ The patch in demo 4 caused 0.000000 action drift on 100,000 nominal states.
 
 Robot and object motion in the film comes from RaiSim logs, rendered in Blender. The weight graphics are illustrations. The native clip was drawn live by RaiSim's own OpenGL renderer. It shows three separate, earlier tasks with networks of 86, 184 and 57 weights, not the four demos above.
 
-[Full results, all seeds](results/four_demos_v2_summary.md) · [Raw benchmark data](results/four_demos_v2_benchmark.json). The demo code is not in this repository yet.
+[Full results, all seeds](results/demos_summary.md) · [Raw benchmark data](results/demos_benchmark.json) · [Demo code](optiweight/demos). To rerun the demos (about 55 minutes), install RaiSim 2.17 with `raisimpy`, set `OPTIWEIGHT_RAISIM_RSC` to the RaiSim `rsc` folder (and `OPTIWEIGHT_RAISIMPY` to the folder with `raisimpy` if it is not on the Python path) and run `python -m optiweight.demos.run_all`.
 
 ## Weight reduction vs lightest matched trained network
 
@@ -72,13 +72,18 @@ The compiler defaults use different specifications. They have no paired training
 
 ```bash
 git clone https://github.com/jiseong1002016/OptiWeight && cd OptiWeight
-pip install -e .
+pip install -e ".[test]"
+python -m wsp_compile.cli --help
+pytest
+```
+
+The tests need g++ and pdflatex. To compile a safety filter, write a C++17 header, build it with g++ and compare its output with PyTorch:
+
+```bash
 optiweight export-cpp --spec cbf --out Filter.hpp --verify
 ```
 
-The last command compiles a safety filter, writes a C++17 header, builds it with g++ and compares its output with PyTorch.
-
-The command is `optiweight`. The Python module is `wsp_compile`:
+The command is `optiweight`, the same as `python -m wsp_compile.cli`. The Python module is `wsp_compile`:
 
 ```python
 import torch
@@ -114,12 +119,15 @@ Designed networks for constrained optimization go back to [Kennedy & Chua (1988)
 ## Repository
 
 - `wsp_compile/`: compiler, checks, INT8 quantization, C++17 export, tests
+- `optiweight/demos/`: the four RaiSim demos
+- `results/`: demo results and raw data
+- `tests/`: demo tests
 - `theory/`: [statements and proofs](theory/THEOREMS_AND_PROOFS.md), numerical checks, tests
 - `examples/`: two notebooks
 - `docs/`: project page and browser playground
 - `paper/`: preprint
 
-Run the tests with `pip install -e ".[test]"` and `pytest`. They need g++ and pdflatex and take about two minutes. They cover the compiler and the theory. The benchmark training scripts, the grasp controller and the Raisin replay plugin are not in this repository.
+The tests cover the compiler, the theory and the demos. The demo tests are skipped unless RaiSim is installed and `OPTIWEIGHT_RAISIM_RSC` is set. The training scripts for the weight-reduction benchmark, the grasp controller and the Raisin replay plugin are not in this repository.
 
 ## RaiSim
 
