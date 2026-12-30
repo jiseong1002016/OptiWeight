@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "optiweight"
+version = "0.1.0a1"
+description = "OptiWeight: Analytical Weight-Space Compilation for Optimal Lightweight Neural Control"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "scipy>=1.10", "torch>=2.1", "PyYAML>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+optiweight = "wsp_compile.cli:main"
+
+[project.urls]
+Homepage = "https://jiseong1002016.github.io/OptiWeight"
+Repository = "https://github.com/jiseong1002016/OptiWeight"
+
+[tool.hatch.build.targets.wheel]
+packages = ["wsp_compile"]
+
+[tool.pytest.ini_options]
+testpaths = ["wsp_compile/tests", "theory/tests"]
