@@ -19,10 +19,13 @@ from scipy.optimize import lsq_linear, nnls
 import torch
 import torch.nn as nn
 
-import admm_overconstrained
-import composition_conditions
-import hysteresis_guard
-import looped_gd_control
+if __package__:
+    from . import admm_overconstrained, composition_conditions, hysteresis_guard, looped_gd_control
+else:
+    import admm_overconstrained
+    import composition_conditions
+    import hysteresis_guard
+    import looped_gd_control
 
 
 THEORY_DIR = Path(__file__).resolve().parent
