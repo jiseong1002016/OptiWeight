@@ -6,7 +6,7 @@
 
 [Watch the film (57.7 s)](media/teaser.mp4) · [RaiSim native OpenGL clip (22.7 s)](media/raisim_native.mp4)
 
-[Browser playground](https://jiseong1002016.github.io/OptiWeight) · [Preprint (PDF)](paper/OptiWeight.pdf) · [Results](REPORT.md) · [中文](README_zh.md)
+[Browser playground](https://optiweight-ivory.vercel.app) · [Preprint (PDF)](paper/OptiWeight.pdf) · [Results](REPORT.md) · [中文](README_zh.md)
 
 OptiWeight is open-source, lightweight Weight-Space Programming (WSP) infrastructure for small, known-model control tasks. Specify a quadratic program (QP), a control barrier function (CBF) filter, hysteresis or a gated addition to a frozen policy. The compiler builds a sparse PyTorch ReLU or GRU network without training, checks output bounds, re-checks the INT8 version and exports a C++17 header. Minimizing nonzero weights is a design goal. The compiler does not certify a global minimum, and a finite solver budget can leave residual error.
 

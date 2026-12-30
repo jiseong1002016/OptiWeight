@@ -6,7 +6,7 @@
 
 [观看影片（57.7 秒）](media/teaser.mp4) · [RaiSim 原生 OpenGL 片段（22.7 秒）](media/raisim_native.mp4)
 
-[在线演示](https://jiseong1002016.github.io/OptiWeight) · [预印本 PDF](paper/OptiWeight.pdf) · [结果报告（英文）](REPORT.md) · [English](README.md)
+[在线演示](https://optiweight-ivory.vercel.app) · [预印本 PDF](paper/OptiWeight.pdf) · [结果报告（英文）](REPORT.md) · [English](README.md)
 
 OptiWeight 是面向小规模已知模型控制任务的开源轻量级权重空间编程（WSP）基础设施。给定二次规划（QP）、控制障碍函数（CBF）滤波器、迟滞自动机或冻结策略的附加门控规则，编译器无需训练即可生成稀疏的 PyTorch ReLU 或 GRU 网络，检查输出边界，量化至 INT8 后再次检查，并导出 C++17 头文件。减少权重是设计目标，未证明全局最小。有限次迭代后仍可能有残差。
 
