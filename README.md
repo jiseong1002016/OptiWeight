@@ -1,6 +1,6 @@
 # OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications
 
-**Write a control specification. Get a minimal-weight sparse network that runs the solver.**
+**Write a control specification. Get a sparse network that runs the solver.**
 
 [![OptiWeight film: four robot control demos in RaiSim](media/teaser_preview.gif)](media/teaser.mp4)
 
@@ -8,7 +8,7 @@
 
 [Browser playground](https://jiseong1002016.github.io/OptiWeight) · [Preprint (PDF)](paper/OptiWeight.pdf) · [Results](REPORT.md) · [中文](README_zh.md)
 
-OptiWeight is open-source, lightweight Weight-Space Programming (WSP) infrastructure for small, known-model control tasks. Specify a quadratic program (QP), a control barrier function (CBF) filter, hysteresis or a gated addition to a frozen policy. The compiler builds a sparse PyTorch ReLU or GRU network without training, checks output bounds, re-checks the INT8 version and exports a C++17 header. “Minimal-weight” is a design goal. The compiler does not certify a global minimum, and a finite solver budget can leave residual error.
+OptiWeight is open-source, lightweight Weight-Space Programming (WSP) infrastructure for small, known-model control tasks. Specify a quadratic program (QP), a control barrier function (CBF) filter, hysteresis or a gated addition to a frozen policy. The compiler builds a sparse PyTorch ReLU or GRU network without training, checks output bounds, re-checks the INT8 version and exports a C++17 header. Minimizing nonzero weights is a design goal. The compiler does not certify a global minimum, and a finite solver budget can leave residual error.
 
 ## Four demos in RaiSim at 500 Hz
 
@@ -18,7 +18,7 @@ RaiSim 2.17.0, a 6-joint Kinova arm with a Robotiq 2F-85 gripper, `FORCE_AND_TOR
 |---|---:|---:|---:|---|
 | 1. Compress a trained grasp controller | 101 | 61 | −39.6% | Holds the block, 0% command violations |
 | 2. Write a safety filter from W = 0 | 0 | 26 | No training | 0 glass contacts, 43.8 mm clearance |
-| 3. Fuse three dense sensor networks | 3,042 | 1,138 | −62.6% | Tracking within 1.3% of the dense stack |
+| 3. Fuse three dense sensor networks | 3,042 | 1,138 | −62.6% | Tracking RMSE within 0.6% of the dense stack |
 | 4. Patch a frozen policy | 851,590 | + 42 | +0.0049% | Holds the block in the surge test; the unpatched policy drops it |
 
 The patch in demo 4 caused 0.000000 action drift on 100,000 nominal states.
@@ -26,8 +26,8 @@ The patch in demo 4 caused 0.000000 action drift on 100,000 nominal states.
 **Read these with the numbers:**
 
 - **Demo 1.** The other seeds give −37.5% and −16.9%. A trained net that is handed the limits needs only 55 to 57 weights, fewer than ours. On seed 44 the compressed net holds the block but misses the tracking target.
-- **Demo 2.** The 26-weight filter was designed by hand for this corridor. The general compiler needs 111 weights here. Trained nets of 27 to 35 weights also touch no glass, with 2.2% to 3.8% violations beyond tolerance offline. The toppled glasses in the film come from seed 44, where no filter and a trained net cut to 26 weights each topple one. On the other two seeds that cut net touches nothing and fails only the offline test.
-- **Demo 3.** The other seeds give −61.1% and −54.5%. The saving is against dense networks only. Ordinary pruning with fine-tuning goes lighter still, to 845, 727 and 687 weights.
+- **Demo 2.** The 26-weight filter was designed by hand for this corridor. The general compiler needs 111 weights here. Trained nets of 27 to 35 weights also touch no glass, with 2.2% to 3.8% violations beyond tolerance offline. The toppled glasses in the film come from seed 44, where the unfiltered controller and the trained net pruned to 26 weights and fine-tuned each topple one. Pruning alone causes contact but topples none. On the other two seeds that cut net touches nothing and fails only the offline test.
+- **Demo 3.** The other seeds give −61.1% and −54.5%. Across all seeds and sensor schedules, tracking RMSE differs from the dense stack by at most 1.32%. The saving is against dense networks only. Ordinary pruning with fine-tuning goes lighter still, to 845, 727 and 687 weights.
 - **Demo 4.** The policy is a stand-in: a new network the same size as our grasp policy, trained without the limits. A hand-written clamp computes the same function as the patch.
 - **Pressure.** The 147 kPa limit is judged on both pads averaged, with a 20 ms filter. With our compressed and patched nets, raw single-pad peaks reach 247 kPa, for at most 2 control steps per run.
 

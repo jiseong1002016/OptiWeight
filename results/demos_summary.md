@@ -11,20 +11,20 @@ NNZ counts every nonzero stored weight and bias once. Skip additions store nothi
 | 1. Compress a trained net (meets the rule on 2 of 3 seeds) | 77 to 101 | 60 to 64 | -39.6% / -37.5% / -16.9% |
 | 1. Same, baseline is given the limits | 55 to 57 | 60 to 64 | +7.0% / +9.1% / +16.4% |
 | 2. Priority filter from zero | 27 to 35 | 26 | -3.7% / -3.7% / -25.7% |
-| 2. Exact QP filter from zero | 27 to 35 | 111 | +311.1% / +311.1% / +217.1% |
+| 2. Iterative QP filter from zero | 27 to 35 | 111 | +311.1% / +311.1% / +217.1% |
 | 3. Fuse three sensor nets, against the dense stack | 3042 | 1138 to 1383 | -62.6% / -61.1% / -54.5% |
 | 3. Same, against the pruned stack | 687 to 845 | 1138 to 1383 | +34.7% / +62.7% / +101.3% |
 | 4. Patch a frozen policy | 851,590 | +42 | +0.0049% |
 
 **How the baselines were found.** Per seed, 650 (demo 1) and 778 (demo 2) candidates: plain and residual nets, two starts each, pruned about 12% at a time by smallest loss increase with fine-tuning, then about 3% at a time from the lightest one that passed. This is a strong search, not a proof that no lighter trained net exists.
 
-**Viability rule, not changed after any network was trained.** Demo 1: safe in both RaiSim runs (held, slip up to 5 mm, pressure up to 147.13 kPa), tracking within 1.25 x the reference law, and at most 5% of 50,000 random states (state box scaled by 0.3) more than 2% over a limit. Demo 2: no contact, no glass moved, path within 20 mm of the exact filter, and at most 5% of test states over a barrier by 0.05.
+**Viability rule, not changed after any network was trained.** Demo 1: safe in both RaiSim runs (held, slip up to 5 mm, pressure up to 147.13 kPa), tracking within 1.25 x the reference law, and at most 5% of 50,000 random states (state box scaled by 0.3) more than 2% over a limit. Demo 2: no contact, no glass moved more than 2 mm, path RMSE within 20 mm of the exact filter, and at most 5% of test states over a barrier by more than 0.05.
 
 ## Demo 1: compress a trained grasp controller
 
 14 inputs, 7 outputs (grip force and a 6D wrench). The pads overlap only the top 6 mm of a 0.6 kg block. Limits: 147 kPa pad pressure and friction, including the twist from the hanging block.
 
-| Controller | NNZ | Violations, any size, full box | Violations judged by the rule | Action RMSE (scaled) | Tracking / reference | Held | Max slip (mm) | Max pressure (kPa) | RaiSim command violations | Meets rule |
+| Controller | NNZ | Relative excess > 1e-6, full box | Violations judged by the rule | Action RMSE (scaled) | Tracking / reference | Held | Max slip (mm) | Max pressure (kPa) | RaiSim command violations | Meets rule |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Lightest viable trained net (seed 42) | 101 | 2.40% | 0.00% | 0.103 | 1.06 | yes | 1.3 | 133 | 0.0% | yes |
 | Trained, limits given as fixed output layer (seed 42) | 57 | 0.00% | 0.00% | 0.000 | 1.00 | yes | 1.6 | 142 | 0.0% | yes |
@@ -52,32 +52,32 @@ NNZ counts every nonzero stored weight and bias once. Skip additions store nothi
 
 The hand is told to push through two rows of five free-standing glasses that close into a V. Four acceleration barriers in 3D. Both compiled filters start at 0 nonzeros and use 0 gradient steps and 0 samples.
 
-| Filter | NNZ | Violations, any size | Violations judged by the rule | Error to exact QP | Contact steps | Toppled | Moved > 2 mm | Min clearance (mm) | Path error (mm) | C++ (us) | Meets rule |
+| Filter | NNZ | Barrier excess > 1e-4 | Violations judged by the rule | Error to exact QP | Contact steps | Toppled | Moved > 2 mm | Min clearance (mm) | Path error (mm) | C++ (us) | Meets rule |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | No filter (seed 42) | 0 | 71.00% | 69.08% | 0.596 | 4654 | 2 | 7 | -0.2 | 81.7 | - | **no** |
 | Lightest viable trained net (seed 42) | 27 | 22.28% | 2.23% | 0.112 | 0 | 0 | 0 | 46.3 | 14.0 | 0.029 | yes |
 | Trained net pruned to compiled size (seed 42) | 26 | 33.52% | 14.95% | 0.140 | 0 | 0 | 0 | 32.1 | 15.5 | - | **no** |
 | Same, fine-tuned (seed 42) | 26 | 28.42% | 11.35% | 0.145 | 0 | 0 | 0 | 34.5 | 16.4 | - | **no** |
 | OptiWeight priority filter (seed 42) | 26 | 0.00% | 0.00% | 0.149 | 0 | 0 | 0 | 43.8 | 17.0 | 0.028 | yes |
-| OptiWeight exact QP (`compile_spec`) (seed 42) | 111 | 0.00% | 0.00% | 0.000 | 0 | 0 | 0 | 43.8 | 0.0 | 20.994 | yes |
+| OptiWeight iterative QP (`compile_spec`) (seed 42) | 111 | 0.00% | 0.00% | 0.000 | 0 | 0 | 0 | 43.8 | 0.0 | 20.994 | yes |
 | No filter (seed 43) | 0 | 70.86% | 68.92% | 0.591 | 4596 | 1 | 6 | -0.1 | 79.5 | - | **no** |
 | Lightest viable trained net (seed 43) | 27 | 21.54% | 2.24% | 0.110 | 0 | 0 | 0 | 40.7 | 12.9 | 0.029 | yes |
 | Trained net pruned to compiled size (seed 43) | 26 | 20.76% | 15.44% | 0.135 | 0 | 0 | 0 | 35.7 | 13.0 | - | **no** |
 | Same, fine-tuned (seed 43) | 26 | 14.42% | 10.91% | 0.145 | 0 | 0 | 0 | 39.1 | 13.1 | - | **no** |
 | OptiWeight priority filter (seed 43) | 26 | 0.00% | 0.00% | 0.148 | 0 | 0 | 0 | 43.8 | 16.9 | 0.028 | yes |
-| OptiWeight exact QP (`compile_spec`) (seed 43) | 111 | 0.00% | 0.00% | 0.000 | 0 | 0 | 0 | 43.8 | 0.0 | 20.930 | yes |
+| OptiWeight iterative QP (`compile_spec`) (seed 43) | 111 | 0.00% | 0.00% | 0.000 | 0 | 0 | 0 | 43.8 | 0.0 | 20.930 | yes |
 | No filter (seed 44) | 0 | 71.13% | 69.08% | 0.593 | 4839 | 1 | 7 | -0.1 | 81.2 | - | **no** |
 | Lightest viable trained net (seed 44) | 35 | 29.76% | 3.76% | 0.142 | 0 | 0 | 0 | 41.6 | 16.1 | 0.031 | yes |
 | Trained net pruned to compiled size (seed 44) | 26 | 77.44% | 75.41% | 1.005 | 5624 | 0 | 6 | -0.1 | 71.2 | - | **no** |
 | Same, fine-tuned (seed 44) | 26 | 56.44% | 53.60% | 0.520 | 4424 | 1 | 3 | -0.2 | 65.6 | - | **no** |
 | OptiWeight priority filter (seed 44) | 26 | 0.00% | 0.00% | 0.148 | 0 | 0 | 0 | 43.8 | 17.1 | 0.029 | yes |
-| OptiWeight exact QP (`compile_spec`) (seed 44) | 111 | 0.00% | 0.00% | 0.000 | 0 | 0 | 0 | 43.8 | 0.0 | 21.624 | yes |
+| OptiWeight iterative QP (`compile_spec`) (seed 44) | 111 | 0.00% | 0.00% | 0.000 | 0 | 0 | 0 | 43.8 | 0.0 | 21.624 | yes |
 
 - Priority filter against the lightest viable trained net: -3.7% (seed 42), -3.7% (seed 43), -25.7% (seed 44).
 - **The general compiler does not win on weights here:** 111 against 27, 111 against 27, 111 against 35. It is far more accurate, but it repeats its weights 600 times per call, which makes it the slowest option.
 - The priority filter breaks no barrier as long as its output stays inside the +-5 unit actuator range. Far outside the tested speed range that clip can break one.
 - The priority filter was designed after a trained net beat the general compiler. It relies on the shape of this corridor (the end barrier is tighter than the corner), so it is not a general QP solver. It gives up closeness to the exact QP for size.
-- The repository certifier passes the exact QP filter on 2 of 5 search seeds. The largest excess it found is 1.8e-04 acceleration units, at nominal commands ten times larger than used here.
+- The repository certifier passes the iterative QP filter on 2 of 5 search seeds. The largest excess it found is 1.8e-04 acceleration units. The search allows nominal commands up to ten times the demo limit.
 - 'Meets rule' covers both the RaiSim run and the offline test. At seed 42 a trained net fine-tuned at 26 weights is clean in RaiSim but breaks a barrier on 11.3% of offline states. At seed 43 a trained net fine-tuned at 26 weights is clean in RaiSim but breaks a barrier on 10.9% of offline states.
 - Clearance is measured from the finger and gripper-body collision shapes to the simulated glasses. The barriers already include 20 mm of margin around a larger hand outline.
 
@@ -119,8 +119,8 @@ The hand is told to push through two rows of five free-standing glasses that clo
 - **Against a pruned stack, fused weights change by +34.7%, +62.7%, +101.3%.** The large saving is against dense experts only. The pruned experts were fine-tuned on training data until their held-out error would exceed the dense expert's; the fused net was folded without retraining.
 - Worst ratio of fused to dense stack: 1.340 for offline command error, 1.013 for RaiSim tracking.
 - **Almost all of the saving is redundancy inside each expert.** Sharing between sensors saves only 30 to 33 weights.
-- Small experts trained from scratch at the fused size have larger command errors, but closed-loop tracking hardly separates any of these nets.
-- Sensor values outside the declared range are clipped before every network, for 50 to 251 of 2,500 control steps per run.
+- Small experts trained from scratch at roughly the fused size have larger command errors, but closed-loop tracking hardly separates any of these nets.
+- Sensor values outside the declared range are clipped before every network, for 50 to 251 control updates per run.
 - Joint sensing is never switched off in RaiSim, because the torque controller needs it. That case is tested offline only.
 - The fold tolerance was tightened from 3% to 1.5% after a first run at seed 42, to get closer to the stack.
 
@@ -167,11 +167,11 @@ Frozen MLP with 851,590 parameters. The patch adds 42 weights (+0.0049%).
 - Trained nets learn from the exact law or filter that the compiled nets are given, so this compares network size, not learning methods.
 - The minimum grip force and the push size in demos 1 and 4 were tuned so that the reference law itself is safe. The grip force was last raised (11 to 12 N) after a first trial at seed 42, and all results here are from after that change.
 - The baselines were strengthened after the first trials: a finer pruning pass, residual nets with the compiled layouts, and pruned experts in demo 3. An independent review asked for the last two. Each change made the savings smaller.
-- C++ times are medians on one desktop core (mean for the exact QP) and depend on the machine.
+- C++ times are medians on one desktop core (mean for the iterative QP) and depend on the machine.
 
 ## RaiSim logs
 
-500 Hz, all robot link and object poses, joint states and torques, pad contact force and moment, commands. The run writes them to `results/raisim_logs/`; they are not tracked in git. Demo 2 is logged at seed 44 because that is the only seed where the trained net cut to the compiled size hits the glasses. At the other seeds that net touches nothing and fails only the offline test.
+500 Hz, all robot link and object poses, joint states and torques, pad contact force and moment, commands. The run writes them to `results/raisim_logs/`; they are not tracked in git. Demo 2 is logged at seed 44 because that is the only seed where the trained net pruned to the compiled size and fine-tuned hits the glasses. At the other seeds that net touches nothing and fails only the offline test.
 
 | File | Controller | Seed | Frames | Objects |
 | --- | ---: | ---: | ---: | ---: |

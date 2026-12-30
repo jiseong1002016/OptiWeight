@@ -179,7 +179,7 @@ footer code { font-size: 13px; }
   <div class="wrap">
     <h1>OptiWeight</h1>
     <p class="subtitle">Lightweight Weight-Space Programming Infrastructure for Control Specifications</p>
-    <p class="lead"><strong>Get a minimal-weight sparse network that runs the solver.</strong> Compile a known-model QP, barrier filter, hysteresis rule or policy extension to PyTorch. Check bounds, re-check INT8 and export C++17.</p>
+    <p class="lead"><strong>Get a sparse network that runs the solver.</strong> Compile a known-model QP, barrier filter, hysteresis rule or policy extension to PyTorch. Check bounds, re-check INT8 and export C++17.</p>
     <p class="scope">Open-source WSP infrastructure · Simulation and offline tests · Small NNZ is a goal, with no global minimum guarantee.</p>
     <nav class="links" aria-label="Project links">
       <a class="main" href="paper/OptiWeight.pdf">Paper (PDF)</a>
@@ -244,12 +244,12 @@ footer code { font-size: 13px; }
       <h3>2. Write a safety filter from zero</h3>
       <p class="num">W = 0 → 26 <span>0 glass contacts</span></p>
       <p>No training. The hand moves in between two rows of five glasses and touches none, with 43.8 mm of clearance.</p>
-      <p class="hint">Designed by hand for this corridor; the general compiler needs 111 weights. Trained nets of 27 to 35 weights also touch no glass, with 2.2% to 3.8% violations beyond tolerance offline. The toppled glasses in the film are from seed 44, the one seed of three where the trained net cut to 26 weights hits them.</p>
+      <p class="hint">Designed by hand for this corridor; the general compiler needs 111 weights. Trained nets of 27 to 35 weights also touch no glass, with 2.2% to 3.8% violations beyond tolerance offline. In the film (seed 44), the unfiltered controller and the trained net pruned to 26 weights and fine-tuned each topple one glass. Pruning alone causes contact but topples none. Neither pruned version makes contact on seeds 42 and 43.</p>
     </article>
     <article class="demo">
       <h3>3. Fuse three dense sensor networks</h3>
       <p class="num">3,042 → 1,138 <span>−62.6%</span></p>
-      <p>Tracking stays within 1.3% of the dense stack, also when vision or touch drops out.</p>
+      <p>Tracking RMSE stays within 0.6% of the dense stack at seed 42 and within 1.32% across all seeds, including sensor dropouts.</p>
       <p class="hint">Other seeds: −61.1% and −54.5%. The saving is against dense networks only. Ordinary pruning with fine-tuning goes lighter, to 845, 727 and 687 weights.</p>
     </article>
     <article class="demo">
@@ -1352,7 +1352,7 @@ const Leaderboard = (() => {
     looped_gd: ["Compiled architecture, trained", "circle", true], ft_full: ["Full fine-tuning", "square"], ft_head: ["Head fine-tuning", "triangle"], ft_replay_pd: ["Fine-tuning with replay", "diamond"] };
   const SHAPES = ["square", "triangle", "diamond"], TOL = [["1e-2", "0.01"], ["1e-3", "0.001"], ["1e-4", "0.0001"]];
   const TASK = { T1: "T1 Grasp QP", T2: "T2 Multi-CBF", T3: "T3 Stiffness switch", T4: "T4 Skill added to a trained net" };
-  const METRIC = { viol_pct: "Violation %", opt_gap: "Optimality gap", return: "Episode return" };
+  const METRIC = { viol_pct: "Violation %", opt_gap: "Reference error", return: "Episode return" };
   let study = "gd", task = "T1", metric = "viol_pct", split = "ood", tol = "1e-2";
   const rowsAll = () => study === "gd" ? DATA.leaderboard : DATA.rl;
   const label = m => METHOD[m] ? METHOD[m][0] : m;
@@ -1376,7 +1376,7 @@ const Leaderboard = (() => {
     const range = r => study === "rl" ? r.ranges[k] : r[k].max !== undefined ? [r[k].min, r[k].max] : null;
     const limits = rows.flatMap(r => range(r) || [mean(r[k])]);
     let y = { min: 0, max: Math.max(5, ...limits) * 1.06, label: METRIC[metric] };
-    if (metric === "opt_gap") { const [lo, hi] = logRange(vals); y = { min: lo, max: hi, log: true, label: "optimality gap" }; }
+    if (metric === "opt_gap") { const [lo, hi] = logRange(vals); y = { min: lo, max: hi, log: true, label: "reference error" }; }
     if (metric === "return") { const lo = Math.min(...limits), hi = Math.max(...limits), p = 0.08 * (hi - lo || 1); y = { min: lo - p, max: hi + p, label: "episode return" }; }
     const c = plot($id("lb-chart"), { h: 360, title: "Network size against " + METRIC[metric], x: { min: Math.min(...nn) / 1.6, max: Math.max(...nn) * 1.6, log: true, label: "nonzero weights (log scale)", ticks: [30, 100, 300, 1000, 3000, 10000, 30000].filter(t => t > Math.min(...nn) / 1.6 && t < Math.max(...nn) * 1.6) }, y });
     for (const m of methods) {
@@ -1404,12 +1404,12 @@ const Leaderboard = (() => {
     const secondary = r => mean(r[second + "_" + split]) * (study === "gd" ? 1 : -1);
     const top = metric === "viol_pct" ? tied.reduce((a, b) => secondary(b) < secondary(a) ? b : a) : tied[0];
     const notes = ["Compiled: " + num(mean(w[k])) + " with " + num(w.nnz) + " weights. Best observed trained result on this split: " + num(best) + " from “" + label(top.method) + "” with " + num(top.nnz) + " weights."];
-    if (metric === "viol_pct" && tied.length > 1) notes.push(tied.length + " trained policies tie at this violation rate. The policy shown has the " + (study === "gd" ? "smallest optimality gap" : "highest return") + " among them.");
+    if (metric === "viol_pct" && tied.length > 1) notes.push(tied.length + " trained policies tie at this violation rate. The policy shown has the " + (study === "gd" ? "smallest reference error" : "highest return") + " among them.");
     if (study === "gd") {
       const clip = rows.filter(r => /clip/.test(r.method));
       if (clip.length && metric === "viol_pct") {
         const worst = Math.max(...clip.map(r => mean(r[k])));
-        notes.push("The clip is the closed-form projection the compiled controller also uses. With it, trained networks " + (worst === 0 ? "never violate a limit either" : "violate at most " + num(worst) + "%") + ", so compare the optimality gap as well.");
+        notes.push("The clip is the closed-form projection the compiled controller also uses. With it, trained networks " + (worst === 0 ? "never violate a limit either" : "violate at most " + num(worst) + "%") + ", so compare the reference error as well.");
       }
       if (task === "T2") notes.push("The compiled loop count, " + N.t2Loops + ", was chosen on validation seed " + N.t2ValidationSeed + " and scored once on test seed " + N.testSeed + ".");
       if (task === "T3") notes.push("These samples stay clear of the switching thresholds. Within " + N.t3Guard + " of a threshold the compiled switch can pick the wrong mode: in a dedicated test it violated limits on " + num(N.t3Inside["viol_pct_1e-2"]) + "% of " + N.t3Inside.ticks + " ticks there, by up to " + num(N.t3Inside.max_error_N) + " N, and on " + num(N.t3Outside["viol_pct_1e-2"]) + "% of " + N.t3Outside.ticks + " ticks outside.");
