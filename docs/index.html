@@ -8,7 +8,7 @@
 <meta property="og:title" content="OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications">
 <meta property="og:description" content="Compile known-model control tasks into sparse ReLU/GRU networks. Compare storage, solver loops, error and feasibility in simulation.">
 <meta property="og:url" content="https://jiseong1002016.github.io/OptiWeight/">
-<meta property="og:image" content="https://jiseong1002016.github.io/OptiWeight/media/fig_gd_vs_wsp_card.png">
+<meta property="og:image" content="https://jiseong1002016.github.io/OptiWeight/media/poster_cinema_v2.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Open-source Weight-Space Programming infrastructure for small control specifications, with output checks, INT8 re-checking and C++17 export.">
 <link rel="icon" href="data:,">
@@ -157,7 +157,18 @@ footer code { font-size: 13px; }
 }
 .about .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-top: 28px; }
 .about li { margin-bottom: 8px; }
-#raisim-video { margin-top: 28px; }
+.film { margin: 0 0 32px; padding: 0; background: none; scroll-margin-top: 20px; }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: 12px; background: #05070a; }
+.film .seg { background: #dfe6ed; margin-bottom: 12px; }
+.film figcaption { font-weight: 400; font-size: 15.5px; color: var(--ink-2); margin: 10px 0 0; max-width: 92ch; min-height: 3em; }
+#four-demos a { color: var(--wsp-deep); }
+#four-demos { padding-bottom: 44px; scroll-margin-top: 20px; }
+.demos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0; }
+.demo { background: var(--surface); border-radius: 12px; padding: 20px 22px; }
+.demo .num { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.012em; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.demo .num span { font-size: 18px; color: var(--wsp-deep); letter-spacing: 0; white-space: nowrap; }
+.demo .hint { font-size: 15px; margin: 0; }
+@media (max-width: 860px) { .demos { grid-template-columns: minmax(0, 1fr); } }
 .about pre { max-height: none; }
 @media (max-width: 860px) { .about .two { grid-template-columns: minmax(0, 1fr); } }
 </style>
@@ -174,12 +185,23 @@ footer code { font-size: 13px; }
     <nav class="links" aria-label="Project links">
       <a class="main" href="paper/OptiWeight.pdf">Paper (PDF)</a>
       <a href="https://github.com/jiseong1002016/OptiWeight">Code on GitHub</a>
+      <a href="#four-demos">Four demos</a>
       <a href="#weight-reduction">Weight comparison</a>
       <a href="https://github.com/jiseong1002016/OptiWeight/blob/main/REPORT.md">Report</a>
       <a href="#evidence-tabs">Compiler playground</a>
-      <a href="#raisim-video">RaiSim</a>
+      <a href="#raisim-video">Film</a>
       <a href="#cite">Cite</a>
     </nav>
+
+    <figure class="film" id="raisim-video">
+      <div class="seg" role="group" aria-label="Video">
+        <button type="button" data-src="media/teaser_OptiWeight_cinema_v2.mp4" data-poster="media/poster_cinema_v2.png" data-label="OptiWeight film" data-note="film-note" aria-pressed="true">Film · 57.7 s</button>
+        <button type="button" data-src="media/raisim_native_proof.mp4" data-poster="media/poster_raisim_native.png" data-label="RaiSim native OpenGL clip" data-note="native-note" aria-pressed="false">RaiSim native OpenGL · 22.7 s</button>
+      </div>
+      <video id="film-player" controls playsinline preload="none" aria-label="OptiWeight film" poster="media/poster_cinema_v2.png" src="media/teaser_OptiWeight_cinema_v2.mp4"></video>
+      <figcaption id="film-note">Robot and object motion comes from RaiSim logs, rendered in Blender. The weight graphics are illustrations.</figcaption>
+      <figcaption id="native-note" hidden>Drawn live by RaiSim’s own OpenGL renderer, played at 0.6× speed. Three separate, earlier tasks with networks of 86, 184 and 57 weights, not the four demos. Runs are placed side by side with added captions.</figcaption>
+    </figure>
 
     <section class="stage" aria-label="Gradient descent compared with compilation">
       <div class="stage-plot">
@@ -209,9 +231,41 @@ footer code { font-size: 13px; }
   </div>
 </header>
 
+<section class="wrap" id="four-demos" aria-labelledby="demos-heading">
+  <h2 id="demos-heading">Four demos in RaiSim at 500 Hz</h2>
+  <p class="sub">RaiSim 2.17.0, a 6-joint Kinova arm with a Robotiq 2F-85 gripper, <code>FORCE_AND_TORQUE</code> control, physics at 2 kHz. Simulation only. Counts are nonzero parameters at seed 42.</p>
+  <div class="demos">
+    <article class="demo">
+      <h3>1. Compress a trained grasp controller</h3>
+      <p class="num">101 → 61 <span>−39.6%</span></p>
+      <p>The compressed net holds the block with 0% command violations.</p>
+      <p class="hint">Other seeds: −37.5% and −16.9%. A trained net that is handed the limits needs only 55 to 57 weights. On seed 44 the compressed net holds the block but misses the tracking target.</p>
+    </article>
+    <article class="demo">
+      <h3>2. Write a safety filter from zero</h3>
+      <p class="num">W = 0 → 26 <span>0 glass contacts</span></p>
+      <p>No training. The hand moves in between two rows of five glasses and touches none, with 43.8 mm of clearance.</p>
+      <p class="hint">Designed by hand for this corridor; the general compiler needs 111 weights. Trained nets of 27 to 35 weights also touch no glass, with 2.2% to 3.8% violations beyond tolerance offline. The toppled glasses in the film are from seed 44, the one seed of three where the trained net cut to 26 weights hits them.</p>
+    </article>
+    <article class="demo">
+      <h3>3. Fuse three dense sensor networks</h3>
+      <p class="num">3,042 → 1,138 <span>−62.6%</span></p>
+      <p>Tracking stays within 1.3% of the dense stack, also when vision or touch drops out.</p>
+      <p class="hint">Other seeds: −61.1% and −54.5%. The saving is against dense networks only. Ordinary pruning with fine-tuning goes lighter, to 845, 727 and 687 weights.</p>
+    </article>
+    <article class="demo">
+      <h3>4. Patch a frozen policy</h3>
+      <p class="num">851,590 + 42 <span>+0.0049%</span></p>
+      <p>0.000000 action drift on 100,000 nominal states. In the surge test the patched policy holds the block and the unpatched one drops it.</p>
+      <p class="hint">A stand-in network the same size as our grasp policy, trained without the limits. A hand-written clamp computes the same function. The 44-weight patch elsewhere on this page is a separate experiment.</p>
+    </article>
+  </div>
+  <p class="hint">The 147 kPa pressure limit is judged on both pads averaged, with a 20 ms filter. With our compressed and patched nets, raw single-pad peaks reach 247 kPa, for at most 2 control steps per run. <a href="https://github.com/jiseong1002016/OptiWeight/blob/main/results/four_demos_v2_summary.md">Full results for all seeds</a></p>
+</section>
+
 <section class="wrap" id="weight-reduction" aria-labelledby="weight-heading">
   <h2 id="weight-heading">Weight reduction vs lightest matched trained network</h2>
-  <p><strong>0 of 73 trained configurations matched both error and feasibility.</strong> The last row compares feasibility alone. Paired counts show the hand-built network / compiler default. Only the hand build has a paired benchmark.</p>
+  <p>This is a separate benchmark from the four demos, with different tasks and matching rules. <strong>0 of 73 trained configurations matched both error and feasibility.</strong> The last row compares feasibility alone. Paired counts show the hand-built network / compiler default. Only the hand build has a paired benchmark.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Weight reduction, loops and compute per step">
     <table>
       <thead><tr><th scope="col">Task and match</th><th scope="col">OptiWeight<br>NNZ</th><th scope="col">Lightest matched<br>trained NNZ</th><th scope="col">Weight Reduction (%)</th><th scope="col">Loops K</th><th scope="col">Sparse MACs/step</th><th scope="col">Caveat</th></tr></thead>
@@ -470,8 +524,6 @@ footer code { font-size: 13px; }
 <section class="wrap about" id="about">
   <h2>Compiler overview · 28 seconds</h2>
   <video controls muted playsinline preload="none" poster="media/teaser_poster.png" src="media/teaser_OptiWeight_28s.mp4"></video>
-  <h2 id="raisim-video">RaiSim simulations</h2>
-  <p data-video="media/raisim/teaser_OptiWeight_raisim_30s.mp4">Three planned simulations cover grasp force, barrier filtering and hybrid switching. Video pending.</p>
   <div class="two">
     <div>
       <h2>Scope and limits</h2>
@@ -755,6 +807,16 @@ const WSP = (() => {
 })();
 if (typeof module !== "undefined") module.exports = WSP;
 
+</script>
+<script>
+document.querySelectorAll("#raisim-video button").forEach((b, _, all) => b.addEventListener("click", () => {
+  const v = document.getElementById("film-player");
+  v.poster = b.dataset.poster; v.src = b.dataset.src; v.setAttribute("aria-label", b.dataset.label);
+  all.forEach(o => {
+    o.setAttribute("aria-pressed", o === b);
+    document.getElementById(o.dataset.note).hidden = o !== b;
+  });
+}));
 </script>
 <script id="wsp-app">
 (() => {

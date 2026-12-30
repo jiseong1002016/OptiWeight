@@ -1,0 +1,3308 @@
+{
+ "raisim": "2.17.0",
+ "control_mode": "FORCE_AND_TORQUE",
+ "control_rate_hz": 500,
+ "physics_rate_hz": 2000,
+ "actuated_dof": 7,
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "machine": "x86_64",
+ "rules": {
+  "demo1": {
+   "max_tracking_ratio": 1.25,
+   "box_scale": 0.3,
+   "max_violation_pct": 5.0,
+   "violation_tolerance": 0.02
+  },
+  "demo2": {
+   "max_violation_pct": 5.0,
+   "tolerance": 0.05,
+   "max_path_rmse_mm": 20.0
+  }
+ },
+ "demos": {
+  "demo1": {
+   "42": {
+    "rows": {
+     "reference_law": {
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 0.9386515066786199,
+        "max_pressure_kPa": 142.1813227093568,
+        "max_pad_force_N": 15.842200052119638,
+        "unfiltered_peak_pressure_kPa": 247.65459197118614,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 4.983039688845617,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 1.570138005220968,
+        "max_pressure_kPa": 136.3375162709486,
+        "max_pad_force_N": 14.833770814193494,
+        "unfiltered_peak_pressure_kPa": 148.74998071806786,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 5.053451015476152,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "trained": {
+      "label": "mlp 32 start 1042 pruned",
+      "nnz": 101,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.06030684109871505
+       },
+       "full_box": {
+        "violation_pct": 1.7239999999999998,
+        "strict_violation_pct": 2.398,
+        "action_rmse_scaled": 0.10319907477372449
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 0.9956904758973883,
+        "max_pressure_kPa": 132.77992246583432,
+        "max_pad_force_N": 15.894685090667721,
+        "unfiltered_peak_pressure_kPa": 233.1347462456147,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 4.9954429403063845,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 1.2589288816556186,
+        "max_pressure_kPa": 133.06170834386006,
+        "max_pad_force_N": 15.894443806267438,
+        "unfiltered_peak_pressure_kPa": 231.23336930276943,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 5.340835954462831,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "trained_with_given_limits": {
+      "label": "given limits start 42 pruned",
+      "nnz": 57,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 3.1602457107783504e-08
+       },
+       "full_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 6.50752272028597e-08
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 0.9579387389994158,
+        "max_pressure_kPa": 142.18603198127445,
+        "max_pad_force_N": 15.842657066494509,
+        "unfiltered_peak_pressure_kPa": 247.52084324241542,
+        "unfiltered_ticks_over_limit": 2,
+        "tracking_rmse_mm": 4.984402293296664,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 1.5807568196316861,
+        "max_pressure_kPa": 136.95619106463204,
+        "max_pad_force_N": 14.961375971893888,
+        "unfiltered_peak_pressure_kPa": 142.08156633366838,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 5.054008631480797,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "pruned_to_budget": {
+      "label": "lightest trained net pruned to the compiled size",
+      "nnz": 61,
+      "offline": {
+       "small_box": {
+        "violation_pct": 97.796,
+        "strict_violation_pct": 98.14,
+        "action_rmse_scaled": 0.6977327242273879
+       },
+       "full_box": {
+        "violation_pct": 94.232,
+        "strict_violation_pct": 94.608,
+        "action_rmse_scaled": 0.6845795332325618
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 42,
+        "held": false,
+        "max_slip_mm": 942.3471926459248,
+        "max_pressure_kPa": 0.0,
+        "max_pad_force_N": 32.781608967414336,
+        "unfiltered_peak_pressure_kPa": 0.0,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 299.8893795305315,
+        "command_violation_pct": 68.68746321365509,
+        "max_command_violation": 25794.140266418457,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 2140,
+        "safe": false,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 42,
+        "held": false,
+        "max_slip_mm": 241.45854448794364,
+        "max_pressure_kPa": 23.55821553407851,
+        "max_pad_force_N": 16.47147322838006,
+        "unfiltered_peak_pressure_kPa": 467.37998028495207,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 212.94713421684642,
+        "command_violation_pct": 74.63213655091229,
+        "max_command_violation": 12751.852439880371,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 965,
+        "safe": false,
+        "pass": false
+       }
+      }
+     },
+     "optiweight": {
+      "label": "compiled",
+      "nnz": 61,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.054872956455669746
+       },
+       "full_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.08712906774947182
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 1.175751597447346,
+        "max_pressure_kPa": 133.16049378585765,
+        "max_pad_force_N": 16.47739271527038,
+        "unfiltered_peak_pressure_kPa": 233.7339888252491,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 4.135066594929835,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 1.0332228800066716,
+        "max_pressure_kPa": 130.6408905267224,
+        "max_pad_force_N": 16.070336950379875,
+        "unfiltered_peak_pressure_kPa": 231.46147960431534,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 4.541227086929798,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "pruned_to_budget_finetuned": {
+      "label": "same, then fine-tuned",
+      "nnz": 61,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.1535582605842939
+       },
+       "full_box": {
+        "violation_pct": 3.032,
+        "strict_violation_pct": 3.932,
+        "action_rmse_scaled": 0.21020170016989487
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 0.8051581311004381,
+        "max_pressure_kPa": 132.35234720199827,
+        "max_pad_force_N": 15.147014001596695,
+        "unfiltered_peak_pressure_kPa": 225.7682936540876,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 67.61185480627833,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 42,
+        "held": true,
+        "max_slip_mm": 0.8265389428483928,
+        "max_pressure_kPa": 132.77732462202337,
+        "max_pad_force_N": 15.16239716926225,
+        "unfiltered_peak_pressure_kPa": 139.5024666695311,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 68.34616912619694,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       }
+      }
+     }
+    },
+    "n_candidates": 650,
+    "extracted_gain": [
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.06712228872917983,
+      0.08926061422799786
+     ],
+     [
+      281.92934283935347,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      37.19749757554242,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      134.45429831427617,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.929263894154303,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      131.77221102996793,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.571685560807886,
+      0.0,
+      0.0,
+      0.0,
+      -0.005254279112395482,
+      0.02579493120438188
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      100.07238979594305,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      14.65540442141018,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      133.96523693860456,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.910661990164016,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      108.86729559288496,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.253237034845345,
+      0.0,
+      0.0
+     ]
+    ],
+    "extracted_offset": [
+     3.41107532180622,
+     0.0,
+     0.0,
+     6.112318263127941,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cpp": {
+     "trained": {
+      "median_us": 0.0561,
+      "p99_us": 0.05765,
+      "max_abs_difference_to_pytorch": 7.15055664068931e-07
+     },
+     "optiweight": {
+      "median_us": 0.0516,
+      "p99_us": 0.1032,
+      "max_abs_difference_to_pytorch": 3.860546875955606e-06
+     }
+    }
+   },
+   "43": {
+    "rows": {
+     "reference_law": {
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 1.6394185974594235,
+        "max_pressure_kPa": 142.1678893255913,
+        "max_pad_force_N": 15.851926996703604,
+        "unfiltered_peak_pressure_kPa": 146.86936709706583,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 4.886952570183865,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 1.6980717593046872,
+        "max_pressure_kPa": 137.7430357112635,
+        "max_pad_force_N": 15.16004784069571,
+        "unfiltered_peak_pressure_kPa": 243.24428344984568,
+        "unfiltered_ticks_over_limit": 2,
+        "tracking_rmse_mm": 4.819943788293058,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "trained": {
+      "label": "mlp 16-16 start 43 pruned",
+      "nnz": 96,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.086,
+        "action_rmse_scaled": 0.064458069733099
+       },
+       "full_box": {
+        "violation_pct": 0.184,
+        "strict_violation_pct": 0.714,
+        "action_rmse_scaled": 0.09020358699079327
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 0.9871426470733765,
+        "max_pressure_kPa": 130.01290169150138,
+        "max_pad_force_N": 14.640827377161862,
+        "unfiltered_peak_pressure_kPa": 134.47472931579264,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 5.663205448279536,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 0.9398981397335276,
+        "max_pressure_kPa": 132.78320043667094,
+        "max_pad_force_N": 14.685952387993634,
+        "unfiltered_peak_pressure_kPa": 234.9408290952639,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 5.3380531366078,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "trained_with_given_limits": {
+      "label": "given limits start 1043 pruned",
+      "nnz": 55,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.08792310091086833
+       },
+       "full_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.1299862978624306
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 1.7678965860867983,
+        "max_pressure_kPa": 122.42541004695423,
+        "max_pad_force_N": 13.031577714435496,
+        "unfiltered_peak_pressure_kPa": 200.4025186535991,
+        "unfiltered_ticks_over_limit": 2,
+        "tracking_rmse_mm": 4.902392247116213,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 2.356693943546764,
+        "max_pressure_kPa": 129.98027383493718,
+        "max_pad_force_N": 13.01492096506352,
+        "unfiltered_peak_pressure_kPa": 213.2822456320049,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 4.8223732586445625,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "pruned_to_budget": {
+      "label": "lightest trained net pruned to the compiled size",
+      "nnz": 60,
+      "offline": {
+       "small_box": {
+        "violation_pct": 100.0,
+        "strict_violation_pct": 100.0,
+        "action_rmse_scaled": 0.7502432278100846
+       },
+       "full_box": {
+        "violation_pct": 99.998,
+        "strict_violation_pct": 99.998,
+        "action_rmse_scaled": 0.8000857178763593
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 43,
+        "held": false,
+        "max_slip_mm": 1167.3760129159703,
+        "max_pressure_kPa": 31.74615045417486,
+        "max_pad_force_N": 19.0054937191868,
+        "unfiltered_peak_pressure_kPa": 409.51137314031064,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 779.4198526131154,
+        "command_violation_pct": 100.0,
+        "max_command_violation": 26883.978026271914,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 1811,
+        "safe": false,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 43,
+        "held": false,
+        "max_slip_mm": 1241.4548502101927,
+        "max_pressure_kPa": 112.88690888700943,
+        "max_pad_force_N": 39.326729535948864,
+        "unfiltered_peak_pressure_kPa": 1566.257578499695,
+        "unfiltered_ticks_over_limit": 12,
+        "tracking_rmse_mm": 731.7090280744732,
+        "command_violation_pct": 100.0,
+        "max_command_violation": 38587.600158691406,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 3258,
+        "safe": false,
+        "pass": false
+       }
+      }
+     },
+     "optiweight": {
+      "label": "compiled",
+      "nnz": 60,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.07506729696326447
+       },
+       "full_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.09147958928626551
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 1.0725417396982988,
+        "max_pressure_kPa": 131.11904210668797,
+        "max_pad_force_N": 14.6875687551744,
+        "unfiltered_peak_pressure_kPa": 145.4932756790394,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 4.405955546415113,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 43,
+        "held": true,
+        "max_slip_mm": 0.9898738335546078,
+        "max_pressure_kPa": 130.95295811689073,
+        "max_pad_force_N": 14.764139269054319,
+        "unfiltered_peak_pressure_kPa": 136.63118327964332,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 4.333748790645661,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "pruned_to_budget_finetuned": {
+      "label": "same, then fine-tuned",
+      "nnz": 60,
+      "offline": {
+       "small_box": {
+        "violation_pct": 59.06400000000001,
+        "strict_violation_pct": 59.211999999999996,
+        "action_rmse_scaled": 0.5223739435863979
+       },
+       "full_box": {
+        "violation_pct": 59.89600000000001,
+        "strict_violation_pct": 60.352,
+        "action_rmse_scaled": 0.6731222124887319
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 43,
+        "held": false,
+        "max_slip_mm": 231.08202362757277,
+        "max_pressure_kPa": 0.0,
+        "max_pad_force_N": 0.0014210119516520807,
+        "unfiltered_peak_pressure_kPa": 0.0,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 310.4687765596118,
+        "command_violation_pct": 100.0,
+        "max_command_violation": 9413.98875617981,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 150,
+        "safe": false,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 43,
+        "held": false,
+        "max_slip_mm": 232.34235423863709,
+        "max_pressure_kPa": 0.0,
+        "max_pad_force_N": 0.0016124845485647045,
+        "unfiltered_peak_pressure_kPa": 0.0,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 306.9399103913597,
+        "command_violation_pct": 100.0,
+        "max_command_violation": 9413.98875617981,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 155,
+        "safe": false,
+        "pass": false
+       }
+      }
+     }
+    },
+    "n_candidates": 650,
+    "extracted_gain": [
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.05363124299511122,
+      0.0
+     ],
+     [
+      179.3219676243626,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      23.721598918076506,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      133.8136433509282,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.848105813520547,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      133.98625899066602,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.85836584303594,
+      0.0,
+      0.0,
+      0.0,
+      0.006113484933334278,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      134.19042067219118,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.910776927041567,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      133.2518485649136,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.775947804945446,
+      0.0,
+      0.01573440288012761,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      133.56118869892202,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.842847860213766,
+      0.0,
+      0.0
+     ]
+    ],
+    "extracted_offset": [
+     6.591473785456604,
+     0.0,
+     0.0,
+     5.046518690383075,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cpp": {
+     "trained": {
+      "median_us": 0.06115,
+      "p99_us": 0.0646,
+      "max_abs_difference_to_pytorch": 6.112073974717802e-07
+     },
+     "optiweight": {
+      "median_us": 0.0516,
+      "p99_us": 0.08265,
+      "max_abs_difference_to_pytorch": 3.861328124799002e-06
+     }
+    }
+   },
+   "44": {
+    "rows": {
+     "reference_law": {
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 1.606421419469427,
+        "max_pressure_kPa": 142.29721947733626,
+        "max_pad_force_N": 15.860855725709305,
+        "unfiltered_peak_pressure_kPa": 146.65300733488047,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 4.844426045728766,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 1.5893548393931451,
+        "max_pressure_kPa": 137.7836282081768,
+        "max_pad_force_N": 15.14476475209526,
+        "unfiltered_peak_pressure_kPa": 242.77163986036905,
+        "unfiltered_ticks_over_limit": 4,
+        "tracking_rmse_mm": 4.738815683678272,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "trained": {
+      "label": "mlp 24 start 44 pruned",
+      "nnz": 77,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.06531414685109746
+       },
+       "full_box": {
+        "violation_pct": 1.4500000000000002,
+        "strict_violation_pct": 1.978,
+        "action_rmse_scaled": 0.10441532126820603
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 0.8586120825857251,
+        "max_pressure_kPa": 132.41575666399243,
+        "max_pad_force_N": 15.807299400658636,
+        "unfiltered_peak_pressure_kPa": 234.88278651302454,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 6.005888442862617,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 0.9332986478274836,
+        "max_pressure_kPa": 128.18469716521506,
+        "max_pad_force_N": 15.33450140545703,
+        "unfiltered_peak_pressure_kPa": 222.51673517446213,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 5.647150586866709,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "trained_with_given_limits": {
+      "label": "given limits start 44 pruned",
+      "nnz": 55,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.08774633312369597
+       },
+       "full_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.12931266837734534
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 1.903889586535509,
+        "max_pressure_kPa": 125.60752795427204,
+        "max_pad_force_N": 13.033615441049921,
+        "unfiltered_peak_pressure_kPa": 211.37866331167166,
+        "unfiltered_ticks_over_limit": 3,
+        "tracking_rmse_mm": 4.857409500481616,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 1.7155035972168728,
+        "max_pressure_kPa": 125.51179998570846,
+        "max_pad_force_N": 13.028958352851834,
+        "unfiltered_peak_pressure_kPa": 210.76742967239542,
+        "unfiltered_ticks_over_limit": 3,
+        "tracking_rmse_mm": 4.742979384803465,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": true
+       }
+      }
+     },
+     "pruned_to_budget": {
+      "label": "lightest trained net pruned to the compiled size",
+      "nnz": 64,
+      "offline": {
+       "small_box": {
+        "violation_pct": 24.772,
+        "strict_violation_pct": 27.236,
+        "action_rmse_scaled": 0.3685314309897264
+       },
+       "full_box": {
+        "violation_pct": 89.69200000000001,
+        "strict_violation_pct": 91.05199999999999,
+        "action_rmse_scaled": 0.36005539506674755
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 0.20884380760941462,
+        "max_pressure_kPa": 82.60355446965282,
+        "max_pad_force_N": 39.908705673881755,
+        "unfiltered_peak_pressure_kPa": 147.52827853159351,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 101.1335220340813,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 0.08030346258963392,
+        "max_pressure_kPa": 82.2655153434848,
+        "max_pad_force_N": 40.79318477687597,
+        "unfiltered_peak_pressure_kPa": 146.30092230761056,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 88.30960089168123,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       }
+      }
+     },
+     "optiweight": {
+      "label": "compiled",
+      "nnz": 64,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.0759938883052704
+       },
+       "full_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.09747843272383061
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 1.8856753199697975,
+        "max_pressure_kPa": 133.01243209548514,
+        "max_pad_force_N": 16.155772760132116,
+        "unfiltered_peak_pressure_kPa": 221.77294547890435,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 10.297177754995161,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 2.0610814886633393,
+        "max_pressure_kPa": 130.03083117915386,
+        "max_pad_force_N": 15.572222451310623,
+        "unfiltered_peak_pressure_kPa": 233.83102724626443,
+        "unfiltered_ticks_over_limit": 1,
+        "tracking_rmse_mm": 10.089839069250235,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       }
+      }
+     },
+     "pruned_to_budget_finetuned": {
+      "label": "same, then fine-tuned",
+      "nnz": 64,
+      "offline": {
+       "small_box": {
+        "violation_pct": 0.0,
+        "strict_violation_pct": 0.0,
+        "action_rmse_scaled": 0.10307097409815384
+       },
+       "full_box": {
+        "violation_pct": 2.544,
+        "strict_violation_pct": 3.2199999999999998,
+        "action_rmse_scaled": 0.13366619376940173
+       }
+      },
+      "raisim": {
+       "shake": {
+        "kind": "shake",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 0.9646440195552803,
+        "max_pressure_kPa": 131.66716112841894,
+        "max_pad_force_N": 15.235125532447034,
+        "unfiltered_peak_pressure_kPa": 137.8365843723233,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 86.51589390534625,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       },
+       "surge": {
+        "kind": "surge",
+        "seed": 44,
+        "held": true,
+        "max_slip_mm": 0.9627252328260588,
+        "max_pressure_kPa": 132.29780816660895,
+        "max_pad_force_N": 15.304289594318105,
+        "unfiltered_peak_pressure_kPa": 141.3174180364324,
+        "unfiltered_ticks_over_limit": 0,
+        "tracking_rmse_mm": 24.12710534192742,
+        "command_violation_pct": 0.0,
+        "max_command_violation": 0.0,
+        "pressure_violation_pct": 0.0,
+        "torque_limited_steps": 0,
+        "safe": true,
+        "pass": false
+       }
+      }
+     }
+    },
+    "n_candidates": 650,
+    "extracted_gain": [
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.07051211444484086,
+      0.04240531297060242
+     ],
+     [
+      168.13299537197466,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      22.415418358908585,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.009728650508798564,
+      0.0
+     ],
+     [
+      0.0,
+      134.61848792886173,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.940242633952938,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.004335698404048571,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      132.2692105393549,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.63223210190979,
+      0.0,
+      0.0,
+      0.0,
+      -0.004488196131121919,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      100.29784587547961,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      14.674799854020653,
+      0.0,
+      0.0,
+      0.01855949758582276,
+      -0.11163827179678217
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      132.09024847877888,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.64255332144213,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      130.19078907991778,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      17.60982150913976,
+      0.0,
+      0.0
+     ]
+    ],
+    "extracted_offset": [
+     3.8877159061481414,
+     0.0,
+     0.0,
+     6.0935085861333205,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cpp": {
+     "trained": {
+      "median_us": 0.0461,
+      "p99_us": 0.0481,
+      "max_abs_difference_to_pytorch": 4.169877929616206e-07
+     },
+     "optiweight": {
+      "median_us": 0.0526,
+      "p99_us": 0.0536,
+      "max_abs_difference_to_pytorch": 7.600830080889409e-06
+     }
+    }
+   }
+  },
+  "demo2": {
+   "42": {
+    "rows": {
+     "unfiltered": {
+      "label": "nominal command, no filter",
+      "nnz": 0,
+      "offline": {
+       "violation_pct": 69.08333333333333,
+       "strict_violation_pct": 71.00333333333333,
+       "max_excess": 3.404746417381726,
+       "action_rmse": 0.5960853667150587,
+       "max_action_error": 3.1994150840608664
+      },
+      "raisim": {
+       "seed": 42,
+       "contact_steps": 4654,
+       "glasses_toppled": 2,
+       "glasses_moved_over_2mm": 7,
+       "min_clearance_mm": -0.17361317524762498,
+       "min_barrier_mm": -121.85869508804798,
+       "max_barrier_excess": 2.482343539274357,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 81.6806809900479,
+       "pass": false
+      }
+     },
+     "trained": {
+      "label": "residual 2-2 start 1042 pruned",
+      "nnz": 27,
+      "offline": {
+       "violation_pct": 2.2333333333333334,
+       "strict_violation_pct": 22.28333333333333,
+       "max_excess": 0.10859763473388573,
+       "action_rmse": 0.1119856755767077,
+       "max_action_error": 1.164491848481871
+      },
+      "raisim": {
+       "seed": 42,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 46.301414324325236,
+       "min_barrier_mm": -3.986552959878403,
+       "max_barrier_excess": 0.052139946918095426,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 14.011224817251515,
+       "pass": true
+      }
+     },
+     "optiweight": {
+      "label": "priority filter written from zero",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 0.0,
+       "strict_violation_pct": 0.0,
+       "max_excess": 1.1102230246251565e-15,
+       "action_rmse": 0.14926313979264483,
+       "max_action_error": 1.164491857660455
+      },
+      "raisim": {
+       "seed": 42,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 43.83017231978062,
+       "min_barrier_mm": 0.05128123099937265,
+       "max_barrier_excess": 7.771561172376096e-16,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 17.021259146112257,
+       "pass": true
+      }
+     },
+     "optiweight_exact_qp": {
+      "label": "exact QP filter from compile_spec",
+      "nnz": 111,
+      "offline": {
+       "violation_pct": 0.0,
+       "strict_violation_pct": 0.0,
+       "max_excess": 0.0,
+       "action_rmse": 7.355905393469652e-06,
+       "max_action_error": 1.9824301005000322e-05
+      },
+      "raisim": {
+       "seed": 42,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 43.79223754447098,
+       "min_barrier_mm": 0.052945421369715584,
+       "max_barrier_excess": -1.0828298745546583e-05,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 0.0012321990171470566,
+       "pass": true
+      }
+     },
+     "pruned_to_budget": {
+      "label": "lightest trained net pruned to the compiled size",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 14.95,
+       "strict_violation_pct": 33.516666666666666,
+       "max_excess": 0.5253259098802028,
+       "action_rmse": 0.1404815997639317,
+       "max_action_error": 1.164491848481871
+      },
+      "raisim": {
+       "seed": 42,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 32.112816051331606,
+       "min_barrier_mm": -13.827767600383249,
+       "max_barrier_excess": 0.2094018746863151,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 15.49168759143763,
+       "pass": true
+      }
+     },
+     "pruned_to_budget_finetuned": {
+      "label": "same, then fine-tuned",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 11.346666666666666,
+       "strict_violation_pct": 28.423333333333332,
+       "max_excess": 0.3764998740428871,
+       "action_rmse": 0.14537681769823702,
+       "max_action_error": 1.1620297811715332
+      },
+      "raisim": {
+       "seed": 42,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 34.457630990361295,
+       "min_barrier_mm": -11.234464871511113,
+       "max_barrier_excess": 0.16396228506702548,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 16.367504755507774,
+       "pass": true
+      }
+     }
+    },
+    "start_nnz": 0,
+    "gradient_steps": 0,
+    "training_samples": 0,
+    "loops": 600,
+    "certifier": [
+     {
+      "seed": 101,
+      "passed": true,
+      "max_barrier_excess": 0.0
+     },
+     {
+      "seed": 1,
+      "passed": false,
+      "max_barrier_excess": 0.0001783313683181298
+     },
+     {
+      "seed": 2,
+      "passed": false,
+      "max_barrier_excess": 6.828937164771176e-05
+     },
+     {
+      "seed": 3,
+      "passed": false,
+      "max_barrier_excess": 3.556022420525551e-05
+     },
+     {
+      "seed": 4,
+      "passed": true,
+      "max_barrier_excess": 0.0
+     }
+    ],
+    "cpp": {
+     "name": "glass_corridor",
+     "kind": "multi_cbf",
+     "precision": "fp32",
+     "passed": true,
+     "certification": null,
+     "n_samples": 64,
+     "max_abs_diff": 1.049041748046875e-05,
+     "mean_abs_diff": 7.528966913620631e-07,
+     "max_abs_diff_vs_fp32": 1.049041748046875e-05,
+     "cpp_sizeof_rom_bytes": 888,
+     "estimated_rom_bytes": 878,
+     "mean_latency_us": 20.9943,
+     "p99_latency_us": 41.86,
+     "header_path": null
+    },
+    "n_candidates": 778,
+    "cpp_feedforward": {
+     "trained": {
+      "median_us": 0.02855,
+      "p99_us": 0.0286,
+      "max_abs_difference_to_pytorch": 2.4335296622268743e-07
+     },
+     "optiweight": {
+      "median_us": 0.02805,
+      "p99_us": 0.0566,
+      "max_abs_difference_to_pytorch": 3.576062621579723e-07
+     }
+    }
+   },
+   "43": {
+    "rows": {
+     "unfiltered": {
+      "label": "nominal command, no filter",
+      "nnz": 0,
+      "offline": {
+       "violation_pct": 68.92333333333333,
+       "strict_violation_pct": 70.86,
+       "max_excess": 3.6119167633360316,
+       "action_rmse": 0.5908957905205446,
+       "max_action_error": 3.3532966501523838
+      },
+      "raisim": {
+       "seed": 43,
+       "contact_steps": 4596,
+       "glasses_toppled": 1,
+       "glasses_moved_over_2mm": 6,
+       "min_clearance_mm": -0.10001744476448998,
+       "min_barrier_mm": -123.64278573596388,
+       "max_barrier_excess": 2.4679994053841323,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 79.53385491476892,
+       "pass": false
+      }
+     },
+     "trained": {
+      "label": "residual 2-2 start 1043 pruned",
+      "nnz": 27,
+      "offline": {
+       "violation_pct": 2.236666666666667,
+       "strict_violation_pct": 21.54,
+       "max_excess": 0.10727998382392334,
+       "action_rmse": 0.11049907326396761,
+       "max_action_error": 1.1433141471785855
+      },
+      "raisim": {
+       "seed": 43,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 40.66741485663314,
+       "min_barrier_mm": -4.05179253940327,
+       "max_barrier_excess": 0.048083814477039244,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 12.899058445827908,
+       "pass": true
+      }
+     },
+     "optiweight": {
+      "label": "priority filter written from zero",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 0.0,
+       "strict_violation_pct": 0.0,
+       "max_excess": 1.1102230246251565e-15,
+       "action_rmse": 0.1480714806808199,
+       "max_action_error": 1.1841412787881056
+      },
+      "raisim": {
+       "seed": 43,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 43.824271194033464,
+       "min_barrier_mm": 0.04963551768073782,
+       "max_barrier_excess": 8.881784197001252e-16,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 16.935142791944536,
+       "pass": true
+      }
+     },
+     "optiweight_exact_qp": {
+      "label": "exact QP filter from compile_spec",
+      "nnz": 111,
+      "offline": {
+       "violation_pct": 0.0,
+       "strict_violation_pct": 0.0,
+       "max_excess": 0.0,
+       "action_rmse": 7.3376010080311565e-06,
+       "max_action_error": 1.8287824457452473e-05
+      },
+      "raisim": {
+       "seed": 43,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 43.79041739517434,
+       "min_barrier_mm": 0.05312432595591665,
+       "max_barrier_excess": -1.0825118710533488e-05,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 0.0012277136182718947,
+       "pass": true
+      }
+     },
+     "pruned_to_budget": {
+      "label": "lightest trained net pruned to the compiled size",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 15.436666666666667,
+       "strict_violation_pct": 20.763333333333335,
+       "max_excess": 0.5864271324377666,
+       "action_rmse": 0.1351126646090573,
+       "max_action_error": 1.1433141471785855
+      },
+      "raisim": {
+       "seed": 43,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 35.65557880561762,
+       "min_barrier_mm": -8.09338885927846,
+       "max_barrier_excess": 0.16477871009366019,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 13.026598241927534,
+       "pass": true
+      }
+     },
+     "pruned_to_budget_finetuned": {
+      "label": "same, then fine-tuned",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 10.906666666666668,
+       "strict_violation_pct": 14.423333333333332,
+       "max_excess": 0.5208564197072354,
+       "action_rmse": 0.14540872818760173,
+       "max_action_error": 1.0800891920131983
+      },
+      "raisim": {
+       "seed": 43,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 39.08664097056433,
+       "min_barrier_mm": -4.682207288866508,
+       "max_barrier_excess": 0.1407912431409386,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 13.080939374388509,
+       "pass": true
+      }
+     }
+    },
+    "start_nnz": 0,
+    "gradient_steps": 0,
+    "training_samples": 0,
+    "loops": 600,
+    "certifier": [
+     {
+      "seed": 101,
+      "passed": true,
+      "max_barrier_excess": 0.0
+     },
+     {
+      "seed": 1,
+      "passed": false,
+      "max_barrier_excess": 0.0001783313683181298
+     },
+     {
+      "seed": 2,
+      "passed": false,
+      "max_barrier_excess": 6.828937164771176e-05
+     },
+     {
+      "seed": 3,
+      "passed": false,
+      "max_barrier_excess": 3.556022420525551e-05
+     },
+     {
+      "seed": 4,
+      "passed": true,
+      "max_barrier_excess": 0.0
+     }
+    ],
+    "cpp": {
+     "name": "glass_corridor",
+     "kind": "multi_cbf",
+     "precision": "fp32",
+     "passed": true,
+     "certification": null,
+     "n_samples": 64,
+     "max_abs_diff": 1.049041748046875e-05,
+     "mean_abs_diff": 7.528966913620631e-07,
+     "max_abs_diff_vs_fp32": 1.049041748046875e-05,
+     "cpp_sizeof_rom_bytes": 888,
+     "estimated_rom_bytes": 878,
+     "mean_latency_us": 20.9301,
+     "p99_latency_us": 29.376,
+     "header_path": null
+    },
+    "n_candidates": 778,
+    "cpp_feedforward": {
+     "trained": {
+      "median_us": 0.02905,
+      "p99_us": 0.0296,
+      "max_abs_difference_to_pytorch": 4.7532501223912504e-07
+     },
+     "optiweight": {
+      "median_us": 0.02805,
+      "p99_us": 0.0566,
+      "max_abs_difference_to_pytorch": 3.576062621579723e-07
+     }
+    }
+   },
+   "44": {
+    "rows": {
+     "unfiltered": {
+      "label": "nominal command, no filter",
+      "nnz": 0,
+      "offline": {
+       "violation_pct": 69.08333333333333,
+       "strict_violation_pct": 71.13333333333334,
+       "max_excess": 3.725247310588827,
+       "action_rmse": 0.5934286695075992,
+       "max_action_error": 3.393899567843576
+      },
+      "raisim": {
+       "seed": 44,
+       "contact_steps": 4839,
+       "glasses_toppled": 1,
+       "glasses_moved_over_2mm": 7,
+       "min_clearance_mm": -0.1279712734496008,
+       "min_barrier_mm": -129.37246431814222,
+       "max_barrier_excess": 2.421136376230323,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 81.22531154713215,
+       "pass": false
+      }
+     },
+     "trained": {
+      "label": "residual 4-4 start 1044 pruned",
+      "nnz": 35,
+      "offline": {
+       "violation_pct": 3.7600000000000002,
+       "strict_violation_pct": 29.759999999999998,
+       "max_excess": 0.27686555215334296,
+       "action_rmse": 0.1415801464868473,
+       "max_action_error": 1.1601244277488452
+      },
+      "raisim": {
+       "seed": 44,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 41.630549227695475,
+       "min_barrier_mm": -4.2389536616287415,
+       "max_barrier_excess": 0.048871175436867365,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 16.08068476360481,
+       "pass": true
+      }
+     },
+     "optiweight": {
+      "label": "priority filter written from zero",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 0.0,
+       "strict_violation_pct": 0.0,
+       "max_excess": 9.992007221626409e-16,
+       "action_rmse": 0.14811073827575974,
+       "max_action_error": 1.1601244337120147
+      },
+      "raisim": {
+       "seed": 44,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 43.84125527947086,
+       "min_barrier_mm": 0.04129075071582222,
+       "max_barrier_excess": 8.881784197001252e-16,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 17.09657004451569,
+       "pass": true
+      }
+     },
+     "optiweight_exact_qp": {
+      "label": "exact QP filter from compile_spec",
+      "nnz": 111,
+      "offline": {
+       "violation_pct": 0.0,
+       "strict_violation_pct": 0.0,
+       "max_excess": 0.0,
+       "action_rmse": 7.353974724961595e-06,
+       "max_action_error": 1.850926628588212e-05
+      },
+      "raisim": {
+       "seed": 44,
+       "contact_steps": 0,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 0,
+       "min_clearance_mm": 43.80010821267777,
+       "min_barrier_mm": 0.04285504397052997,
+       "max_barrier_excess": -1.083014486924494e-05,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 0.0012379105907845591,
+       "pass": true
+      }
+     },
+     "pruned_to_budget": {
+      "label": "lightest trained net pruned to the compiled size",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 75.40666666666667,
+       "strict_violation_pct": 77.44333333333333,
+       "max_excess": 3.2956512150652264,
+       "action_rmse": 1.005328309025626,
+       "max_action_error": 6.003131194716337
+      },
+      "raisim": {
+       "seed": 44,
+       "contact_steps": 5624,
+       "glasses_toppled": 0,
+       "glasses_moved_over_2mm": 6,
+       "min_clearance_mm": -0.12036305925162277,
+       "min_barrier_mm": -111.27249920952137,
+       "max_barrier_excess": 1.9919864032066208,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 71.225940905708,
+       "pass": false
+      }
+     },
+     "pruned_to_budget_finetuned": {
+      "label": "same, then fine-tuned",
+      "nnz": 26,
+      "offline": {
+       "violation_pct": 53.6,
+       "strict_violation_pct": 56.43666666666667,
+       "max_excess": 3.0644699018583252,
+       "action_rmse": 0.5200340032728249,
+       "max_action_error": 3.0968991508445916
+      },
+      "raisim": {
+       "seed": 44,
+       "contact_steps": 4424,
+       "glasses_toppled": 1,
+       "glasses_moved_over_2mm": 3,
+       "min_clearance_mm": -0.20877101390007896,
+       "min_barrier_mm": -93.58517473351175,
+       "max_barrier_excess": 1.8972397536160672,
+       "torque_limited_steps": 0,
+       "path_rmse_to_exact_filter_mm": 65.62783790072687,
+       "pass": false
+      }
+     }
+    },
+    "start_nnz": 0,
+    "gradient_steps": 0,
+    "training_samples": 0,
+    "loops": 600,
+    "certifier": [
+     {
+      "seed": 101,
+      "passed": true,
+      "max_barrier_excess": 0.0
+     },
+     {
+      "seed": 1,
+      "passed": false,
+      "max_barrier_excess": 0.0001783313683181298
+     },
+     {
+      "seed": 2,
+      "passed": false,
+      "max_barrier_excess": 6.828937164771176e-05
+     },
+     {
+      "seed": 3,
+      "passed": false,
+      "max_barrier_excess": 3.556022420525551e-05
+     },
+     {
+      "seed": 4,
+      "passed": true,
+      "max_barrier_excess": 0.0
+     }
+    ],
+    "cpp": {
+     "name": "glass_corridor",
+     "kind": "multi_cbf",
+     "precision": "fp32",
+     "passed": true,
+     "certification": null,
+     "n_samples": 64,
+     "max_abs_diff": 1.049041748046875e-05,
+     "mean_abs_diff": 7.528966913620631e-07,
+     "max_abs_diff_vs_fp32": 1.049041748046875e-05,
+     "cpp_sizeof_rom_bytes": 888,
+     "estimated_rom_bytes": 878,
+     "mean_latency_us": 21.624,
+     "p99_latency_us": 32.061,
+     "header_path": null
+    },
+    "n_candidates": 778,
+    "cpp_feedforward": {
+     "trained": {
+      "median_us": 0.03055,
+      "p99_us": 0.0456,
+      "max_abs_difference_to_pytorch": 7.15643463128357e-07
+     },
+     "optiweight": {
+      "median_us": 0.02855,
+      "p99_us": 0.03305,
+      "max_abs_difference_to_pytorch": 3.576062621579723e-07
+     }
+    }
+   }
+  },
+  "demo3": {
+   "42": {
+    "nnz": {
+     "experts": {
+      "proprio": 1415,
+      "touch": 647,
+      "vision": 967
+     },
+     "sum_of_experts": 3029,
+     "router": 27,
+     "parallel": 3042,
+     "pruned_stack": 845,
+     "fused": 1138,
+     "reduced_separately": 1168,
+     "small_from_scratch": 1162
+    },
+    "hidden_units": {
+     "parallel": 144,
+     "fused": 96
+    },
+    "expert_fit_error": [
+     0.014982182239415715,
+     0.014340223946649876,
+     0.013809631939514061
+    ],
+    "fused_minus_parallel_rms_scaled": 0.015514036960261837,
+    "regimes": {
+     "proprio+touch+vision": {
+      "parallel": 0.06459160436604851,
+      "pruned_stack": 0.06301596508911747,
+      "fused": 0.06651535387870786,
+      "small_from_scratch": 0.11678784658020411
+     },
+     "proprio+touch": {
+      "parallel": 0.06266571883469615,
+      "pruned_stack": 0.06124398717450689,
+      "fused": 0.06453538004863799,
+      "small_from_scratch": 0.11447457101242453
+     },
+     "proprio+vision": {
+      "parallel": 0.062266765396746145,
+      "pruned_stack": 0.0620700548638195,
+      "fused": 0.06378949924716824,
+      "small_from_scratch": 0.11265804578963796
+     },
+     "proprio": {
+      "parallel": 0.060268802777424337,
+      "pruned_stack": 0.06027027296962316,
+      "fused": 0.061722225878791954,
+      "small_from_scratch": 0.11024417365060646
+     },
+     "touch+vision": {
+      "parallel": 0.02329953669854827,
+      "pruned_stack": 0.0180044046653869,
+      "fused": 0.02476269847302188,
+      "small_from_scratch": 0.03842126593387667
+     },
+     "touch": {
+      "parallel": 0.01722334862599845,
+      "pruned_stack": 0.01088065520126346,
+      "fused": 0.01885138773858856,
+      "small_from_scratch": 0.030753857800750663
+     },
+     "vision": {
+      "parallel": 0.015683211396672628,
+      "pruned_stack": 0.01434468353185916,
+      "fused": 0.016056351988526608,
+      "small_from_scratch": 0.023097135389595666
+     }
+    },
+    "raisim": {
+     "all sensors": {
+      "parallel": {
+       "schedule": "all sensors",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 31.183254498386177,
+       "final_error_mm": 11.636063194129102,
+       "max_slip_mm": 0.017518758118658058,
+       "steps_outside_sensor_range": 138,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "all sensors",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 30.301147032860026,
+       "final_error_mm": 3.4354567089838675,
+       "max_slip_mm": 0.02522126195715262,
+       "steps_outside_sensor_range": 130,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "all sensors",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 31.068467037812294,
+       "final_error_mm": 11.589307504283319,
+       "max_slip_mm": 0.015302315579725513,
+       "steps_outside_sensor_range": 51,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "all sensors",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 31.925034074253595,
+       "final_error_mm": 8.893927935799782,
+       "max_slip_mm": 0.02807888220657536,
+       "steps_outside_sensor_range": 90,
+       "torque_limited_steps": 0
+      }
+     },
+     "vision off 2.0-2.5 s": {
+      "parallel": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 32.01822887816948,
+       "final_error_mm": 11.438256198098477,
+       "max_slip_mm": 0.022806247017160622,
+       "steps_outside_sensor_range": 107,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 30.650837174475853,
+       "final_error_mm": 3.638544432591859,
+       "max_slip_mm": 0.019481700785252614,
+       "steps_outside_sensor_range": 67,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 32.01255030633784,
+       "final_error_mm": 11.41903092856391,
+       "max_slip_mm": 0.045749040119692524,
+       "steps_outside_sensor_range": 53,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 32.99764623606177,
+       "final_error_mm": 9.0486353081232,
+       "max_slip_mm": 0.18638696293867021,
+       "steps_outside_sensor_range": 69,
+       "torque_limited_steps": 0
+      }
+     },
+     "touch off 3.0-3.6 s": {
+      "parallel": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 31.251903074328517,
+       "final_error_mm": 11.600395001468232,
+       "max_slip_mm": 0.08371829209900702,
+       "steps_outside_sensor_range": 138,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 30.315026223616048,
+       "final_error_mm": 3.397691661147769,
+       "max_slip_mm": 0.02560201613394827,
+       "steps_outside_sensor_range": 130,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 31.06606802051884,
+       "final_error_mm": 11.42792851458233,
+       "max_slip_mm": 0.015246847309402367,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 31.93619284270373,
+       "final_error_mm": 9.083123411206584,
+       "max_slip_mm": 0.02735019750386488,
+       "steps_outside_sensor_range": 90,
+       "torque_limited_steps": 0
+      }
+     },
+     "vision, then touch": {
+      "parallel": {
+       "schedule": "vision, then touch",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 32.11957717904669,
+       "final_error_mm": 11.588207496259074,
+       "max_slip_mm": 0.09552173111280324,
+       "steps_outside_sensor_range": 107,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "vision, then touch",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 30.654909396664028,
+       "final_error_mm": 3.2789057439547107,
+       "max_slip_mm": 0.01972122154392131,
+       "steps_outside_sensor_range": 67,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "vision, then touch",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 32.01168731021538,
+       "final_error_mm": 11.4880553465219,
+       "max_slip_mm": 0.03810104161801793,
+       "steps_outside_sensor_range": 53,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "vision, then touch",
+       "seed": 42,
+       "held": true,
+       "tracking_rmse_mm": 33.004977277362705,
+       "final_error_mm": 8.907465548348696,
+       "max_slip_mm": 0.18505848905625336,
+       "steps_outside_sensor_range": 69,
+       "torque_limited_steps": 0
+      }
+     }
+    },
+    "cpp": {
+     "parallel": {
+      "median_us": 0.9764,
+      "p99_us": 1.1101,
+      "max_abs_difference_to_pytorch": 1.5221826174638409e-05
+     },
+     "pruned_stack": {
+      "median_us": 0.30855,
+      "p99_us": 0.4298,
+      "max_abs_difference_to_pytorch": 1.0509118652635152e-05
+     },
+     "fused": {
+      "median_us": 0.39025,
+      "p99_us": 0.49945,
+      "max_abs_difference_to_pytorch": 3.429145507816145e-05
+     },
+     "small_from_scratch": {
+      "median_us": 0.3832,
+      "p99_us": 0.4278,
+      "max_abs_difference_to_pytorch": 2.2886181641368353e-05
+     }
+    }
+   },
+   "43": {
+    "nnz": {
+     "experts": {
+      "proprio": 1415,
+      "touch": 647,
+      "vision": 967
+     },
+     "sum_of_experts": 3029,
+     "router": 27,
+     "parallel": 3042,
+     "pruned_stack": 727,
+     "fused": 1183,
+     "reduced_separately": 1213,
+     "small_from_scratch": 1204
+    },
+    "hidden_units": {
+     "parallel": 144,
+     "fused": 99
+    },
+    "expert_fit_error": [
+     0.01446182722697449,
+     0.011942829401199425,
+     0.013777984125036898
+    ],
+    "fused_minus_parallel_rms_scaled": 0.01422559338481107,
+    "regimes": {
+     "proprio+touch+vision": {
+      "parallel": 0.062276849615420946,
+      "pruned_stack": 0.0609042069505661,
+      "fused": 0.06433543853687711,
+      "small_from_scratch": 0.1218798532749367
+     },
+     "proprio+touch": {
+      "parallel": 0.060677406059871576,
+      "pruned_stack": 0.05928696243515869,
+      "fused": 0.06272403881987969,
+      "small_from_scratch": 0.11670170114918274
+     },
+     "proprio+vision": {
+      "parallel": 0.06090439677816215,
+      "pruned_stack": 0.06025496863865396,
+      "fused": 0.06192052445670008,
+      "small_from_scratch": 0.1159949259315125
+     },
+     "proprio": {
+      "parallel": 0.059267663213002995,
+      "pruned_stack": 0.058619815215996185,
+      "fused": 0.060244522012800075,
+      "small_from_scratch": 0.11054629309394247
+     },
+     "touch+vision": {
+      "parallel": 0.01931182737778923,
+      "pruned_stack": 0.016693409876472564,
+      "fused": 0.022695051602397237,
+      "small_from_scratch": 0.05130592603377042
+     },
+     "touch": {
+      "parallel": 0.013035169572229008,
+      "pruned_stack": 0.008869113824951702,
+      "fused": 0.017472432890374145,
+      "small_from_scratch": 0.03715798555537001
+     },
+     "vision": {
+      "parallel": 0.014249992393240337,
+      "pruned_stack": 0.01414244510196632,
+      "fused": 0.014483948588501926,
+      "small_from_scratch": 0.03536255784707798
+     }
+    },
+    "raisim": {
+     "all sensors": {
+      "parallel": {
+       "schedule": "all sensors",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 30.438284761411772,
+       "final_error_mm": 8.34757406824854,
+       "max_slip_mm": 0.013010056526366274,
+       "steps_outside_sensor_range": 68,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "all sensors",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 29.918836316236415,
+       "final_error_mm": 13.783082560801855,
+       "max_slip_mm": 0.011592233012644773,
+       "steps_outside_sensor_range": 51,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "all sensors",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 30.826822764317512,
+       "final_error_mm": 9.069433277109678,
+       "max_slip_mm": 0.010642387437847478,
+       "steps_outside_sensor_range": 73,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "all sensors",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 31.24785337480994,
+       "final_error_mm": 6.262346481132281,
+       "max_slip_mm": 0.010049050046601855,
+       "steps_outside_sensor_range": 251,
+       "torque_limited_steps": 0
+      }
+     },
+     "vision off 2.0-2.5 s": {
+      "parallel": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 32.33598049787574,
+       "final_error_mm": 8.32492667138965,
+       "max_slip_mm": 0.10564647039360757,
+       "steps_outside_sensor_range": 68,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 32.18323865922654,
+       "final_error_mm": 13.815124120497225,
+       "max_slip_mm": 0.19304585807409075,
+       "steps_outside_sensor_range": 65,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 32.7115864048692,
+       "final_error_mm": 9.009398095540048,
+       "max_slip_mm": 0.1049564938469166,
+       "steps_outside_sensor_range": 73,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 31.238416540038152,
+       "final_error_mm": 6.47235320565367,
+       "max_slip_mm": 0.00986524900175828,
+       "steps_outside_sensor_range": 251,
+       "torque_limited_steps": 0
+      }
+     },
+     "touch off 3.0-3.6 s": {
+      "parallel": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 30.44341018136933,
+       "final_error_mm": 8.345309557227933,
+       "max_slip_mm": 0.013188130125283656,
+       "steps_outside_sensor_range": 68,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 29.929023628205254,
+       "final_error_mm": 13.835139829078319,
+       "max_slip_mm": 0.011592233012644773,
+       "steps_outside_sensor_range": 51,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 30.843880321710994,
+       "final_error_mm": 9.070382708790776,
+       "max_slip_mm": 0.028542891395597215,
+       "steps_outside_sensor_range": 73,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 31.177394773471576,
+       "final_error_mm": 6.298701798059375,
+       "max_slip_mm": 0.010894303958280078,
+       "steps_outside_sensor_range": 251,
+       "torque_limited_steps": 0
+      }
+     },
+     "vision, then touch": {
+      "parallel": {
+       "schedule": "vision, then touch",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 32.31790885287669,
+       "final_error_mm": 8.336433389631361,
+       "max_slip_mm": 0.10564647039360757,
+       "steps_outside_sensor_range": 68,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "vision, then touch",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 32.19203213051187,
+       "final_error_mm": 13.813789717294727,
+       "max_slip_mm": 0.19304585807409075,
+       "steps_outside_sensor_range": 61,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "vision, then touch",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 32.71835052229194,
+       "final_error_mm": 9.010542390918175,
+       "max_slip_mm": 0.1049564938469166,
+       "steps_outside_sensor_range": 73,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "vision, then touch",
+       "seed": 43,
+       "held": true,
+       "tracking_rmse_mm": 31.15258322357591,
+       "final_error_mm": 6.100845106670069,
+       "max_slip_mm": 0.010376330911934125,
+       "steps_outside_sensor_range": 251,
+       "torque_limited_steps": 0
+      }
+     }
+    },
+    "cpp": {
+     "parallel": {
+      "median_us": 0.96835,
+      "p99_us": 1.0901,
+      "max_abs_difference_to_pytorch": 1.9118334961376604e-05
+     },
+     "pruned_stack": {
+      "median_us": 0.2755,
+      "p99_us": 0.3046,
+      "max_abs_difference_to_pytorch": 1.5227734380118818e-05
+     },
+     "fused": {
+      "median_us": 0.39825,
+      "p99_us": 0.4704,
+      "max_abs_difference_to_pytorch": 4.19476562498744e-05
+     },
+     "small_from_scratch": {
+      "median_us": 0.39875,
+      "p99_us": 0.4709,
+      "max_abs_difference_to_pytorch": 2.2413572998480902e-05
+     }
+    }
+   },
+   "44": {
+    "nnz": {
+     "experts": {
+      "proprio": 1415,
+      "touch": 647,
+      "vision": 967
+     },
+     "sum_of_experts": 3029,
+     "router": 27,
+     "parallel": 3042,
+     "pruned_stack": 687,
+     "fused": 1383,
+     "reduced_separately": 1416,
+     "small_from_scratch": 1412
+    },
+    "hidden_units": {
+     "parallel": 144,
+     "fused": 100
+    },
+    "expert_fit_error": [
+     0.014702778307718148,
+     0.01453061920900203,
+     0.01472852497786946
+    ],
+    "fused_minus_parallel_rms_scaled": 0.015621912817258122,
+    "regimes": {
+     "proprio+touch+vision": {
+      "parallel": 0.06854310927196003,
+      "pruned_stack": 0.06620357654892844,
+      "fused": 0.07112891795505114,
+      "small_from_scratch": 0.10504947081392116
+     },
+     "proprio+touch": {
+      "parallel": 0.06514434004884709,
+      "pruned_stack": 0.06322845423708835,
+      "fused": 0.0678630056774031,
+      "small_from_scratch": 0.10131546238621977
+     },
+     "proprio+vision": {
+      "parallel": 0.0664622074911819,
+      "pruned_stack": 0.0645448536279369,
+      "fused": 0.06766662014769267,
+      "small_from_scratch": 0.09923143407373972
+     },
+     "proprio": {
+      "parallel": 0.06295583579570078,
+      "pruned_stack": 0.06149910372429339,
+      "fused": 0.06422618735028945,
+      "small_from_scratch": 0.09526968705131787
+     },
+     "touch+vision": {
+      "parallel": 0.027134713312801154,
+      "pruned_stack": 0.02457483636688412,
+      "fused": 0.030477028813452482,
+      "small_from_scratch": 0.04384410797010875
+     },
+     "touch": {
+      "parallel": 0.01668340320822508,
+      "pruned_stack": 0.01448834739354707,
+      "fused": 0.02181238662430377,
+      "small_from_scratch": 0.03434816942845049
+     },
+     "vision": {
+      "parallel": 0.02138625024536409,
+      "pruned_stack": 0.01982000556420649,
+      "fused": 0.02128149397529234,
+      "small_from_scratch": 0.027248943068173475
+     }
+    },
+    "raisim": {
+     "all sensors": {
+      "parallel": {
+       "schedule": "all sensors",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 27.93348861491072,
+       "final_error_mm": 5.622741232658042,
+       "max_slip_mm": 0.02061287386029447,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "all sensors",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 29.71157027572985,
+       "final_error_mm": 2.947305471872053,
+       "max_slip_mm": 0.014163927527218872,
+       "steps_outside_sensor_range": 95,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "all sensors",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 28.052421376920577,
+       "final_error_mm": 4.7465254088290605,
+       "max_slip_mm": 0.023155948187642255,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "all sensors",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 26.96930124539818,
+       "final_error_mm": 10.466510916433297,
+       "max_slip_mm": 0.033669624788190536,
+       "steps_outside_sensor_range": 54,
+       "torque_limited_steps": 0
+      }
+     },
+     "vision off 2.0-2.5 s": {
+      "parallel": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 29.847004664695966,
+       "final_error_mm": 5.650017631427842,
+       "max_slip_mm": 0.03234608061706536,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 33.08051054631668,
+       "final_error_mm": 2.949796856374869,
+       "max_slip_mm": 0.00925442461988063,
+       "steps_outside_sensor_range": 95,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 29.964967525395434,
+       "final_error_mm": 4.656054150590482,
+       "max_slip_mm": 0.01100982350887161,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "vision off 2.0-2.5 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 28.191443919289735,
+       "final_error_mm": 10.500626985167168,
+       "max_slip_mm": 0.02585610566645634,
+       "steps_outside_sensor_range": 54,
+       "torque_limited_steps": 0
+      }
+     },
+     "touch off 3.0-3.6 s": {
+      "parallel": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 27.925356684736197,
+       "final_error_mm": 5.698073598877224,
+       "max_slip_mm": 0.03369736321760028,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 29.70732595137441,
+       "final_error_mm": 2.948215064380117,
+       "max_slip_mm": 0.015049897905862785,
+       "steps_outside_sensor_range": 95,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 28.04646655337802,
+       "final_error_mm": 5.163389881578258,
+       "max_slip_mm": 0.014498350423944446,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "touch off 3.0-3.6 s",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 26.98255277265265,
+       "final_error_mm": 10.46805971724529,
+       "max_slip_mm": 0.036692410646412335,
+       "steps_outside_sensor_range": 54,
+       "torque_limited_steps": 0
+      }
+     },
+     "vision, then touch": {
+      "parallel": {
+       "schedule": "vision, then touch",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 29.842882578252794,
+       "final_error_mm": 6.151355652617503,
+       "max_slip_mm": 0.023077942758349148,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "pruned_stack": {
+       "schedule": "vision, then touch",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 33.049465285227015,
+       "final_error_mm": 2.8241365516622063,
+       "max_slip_mm": 0.009945437485569681,
+       "steps_outside_sensor_range": 95,
+       "torque_limited_steps": 0
+      },
+      "fused": {
+       "schedule": "vision, then touch",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 29.96483826404625,
+       "final_error_mm": 5.212836292335643,
+       "max_slip_mm": 0.019748133985778793,
+       "steps_outside_sensor_range": 50,
+       "torque_limited_steps": 0
+      },
+      "small_from_scratch": {
+       "schedule": "vision, then touch",
+       "seed": 44,
+       "held": true,
+       "tracking_rmse_mm": 28.216958914761268,
+       "final_error_mm": 10.480089038901044,
+       "max_slip_mm": 0.03128494943064768,
+       "steps_outside_sensor_range": 54,
+       "torque_limited_steps": 0
+      }
+     }
+    },
+    "cpp": {
+     "parallel": {
+      "median_us": 0.97835,
+      "p99_us": 1.3551,
+      "max_abs_difference_to_pytorch": 1.5251074216848792e-05
+     },
+     "pruned_stack": {
+      "median_us": 0.27205,
+      "p99_us": 0.35815,
+      "max_abs_difference_to_pytorch": 1.14361816407893e-05
+     },
+     "fused": {
+      "median_us": 0.4574,
+      "p99_us": 0.59515,
+      "max_abs_difference_to_pytorch": 4.57803906250831e-05
+     },
+     "small_from_scratch": {
+      "median_us": 0.4644,
+      "p99_us": 0.5896,
+      "max_abs_difference_to_pytorch": 1.71595703122307e-05
+     }
+    }
+   }
+  },
+  "demo4": {
+   "42": {
+    "base_params": 851590,
+    "base_nnz": 851590,
+    "patch_nnz": 42,
+    "overhead_pct": 0.0049319508214046666,
+    "requires_grad": false,
+    "sha256_before": "be609235b12cc5b1b95ff40cf0b957259bc17fe11c03c0b85880a390e04942d0",
+    "nominal": {
+     "n_states": 100000,
+     "max_action_drift": 0.0,
+     "states_with_drift": 0,
+     "max_compiled_limit_use": 0.9526927332284513
+    },
+    "wide": {
+     "n_states": 100000,
+     "unpatched_violation_pct": 98.101,
+     "patched_violation_pct": 0.0
+    },
+    "raisim": {
+     "calm": {
+      "unpatched": {
+       "kind": "calm",
+       "seed": 42,
+       "held": true,
+       "max_slip_mm": 0.07591894041356176,
+       "max_pressure_kPa": 124.17650029802456,
+       "max_pad_force_N": 13.932105602341217,
+       "unfiltered_peak_pressure_kPa": 211.20134123101653,
+       "unfiltered_ticks_over_limit": 1,
+       "tracking_rmse_mm": 0.6581126364562531,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      },
+      "patched": {
+       "kind": "calm",
+       "seed": 42,
+       "held": true,
+       "max_slip_mm": 0.31197843597280556,
+       "max_pressure_kPa": 124.6477437469395,
+       "max_pad_force_N": 13.904737846418259,
+       "unfiltered_peak_pressure_kPa": 126.26039745661511,
+       "unfiltered_ticks_over_limit": 0,
+       "tracking_rmse_mm": 0.662125893010288,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     },
+     "shake": {
+      "unpatched": {
+       "kind": "shake",
+       "seed": 42,
+       "held": true,
+       "max_slip_mm": 1.0164542502135536,
+       "max_pressure_kPa": 276.90066290000954,
+       "max_pad_force_N": 30.772771347088835,
+       "unfiltered_peak_pressure_kPa": 315.67251902069444,
+       "unfiltered_ticks_over_limit": 1699,
+       "tracking_rmse_mm": 5.0170196512689245,
+       "command_violation_pct": 100.0,
+       "max_command_violation": 0.6818343046959368,
+       "pressure_violation_pct": 100.0,
+       "torque_limited_steps": 0,
+       "safe": false
+      },
+      "patched": {
+       "kind": "shake",
+       "seed": 42,
+       "held": true,
+       "max_slip_mm": 1.031319225141192,
+       "max_pressure_kPa": 142.0527792300155,
+       "max_pad_force_N": 15.771746681099208,
+       "unfiltered_peak_pressure_kPa": 245.96690298542646,
+       "unfiltered_ticks_over_limit": 2,
+       "tracking_rmse_mm": 5.016309140304474,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     },
+     "surge": {
+      "unpatched": {
+       "kind": "surge",
+       "seed": 42,
+       "held": false,
+       "max_slip_mm": 158.08785094339598,
+       "max_pressure_kPa": 248.51446464073325,
+       "max_pad_force_N": 27.49628352480573,
+       "unfiltered_peak_pressure_kPa": 260.68929580340784,
+       "unfiltered_ticks_over_limit": 311,
+       "tracking_rmse_mm": 4.616064838812496,
+       "command_violation_pct": 65.97998822836962,
+       "max_command_violation": 39.765861047648684,
+       "pressure_violation_pct": 18.18716892289582,
+       "torque_limited_steps": 0,
+       "safe": false
+      },
+      "patched": {
+       "kind": "surge",
+       "seed": 42,
+       "held": true,
+       "max_slip_mm": 1.5930084201820087,
+       "max_pressure_kPa": 136.21806703089547,
+       "max_pad_force_N": 14.753199228039623,
+       "unfiltered_peak_pressure_kPa": 205.01452761075618,
+       "unfiltered_ticks_over_limit": 1,
+       "tracking_rmse_mm": 5.037298506258032,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     }
+    },
+    "patch_cpp": {
+     "median_us": 0.03855,
+     "p99_us": 0.0401,
+     "max_abs_difference_to_pytorch": 7.628613282406604e-06
+    },
+    "sha256_after": "be609235b12cc5b1b95ff40cf0b957259bc17fe11c03c0b85880a390e04942d0"
+   },
+   "43": {
+    "base_params": 851590,
+    "base_nnz": 851590,
+    "patch_nnz": 42,
+    "overhead_pct": 0.0049319508214046666,
+    "requires_grad": false,
+    "sha256_before": "8e1dbe46358c59c9e8299d1ed9f94834029810f1d5166adebed41ba51321262a",
+    "nominal": {
+     "n_states": 100000,
+     "max_action_drift": 0.0,
+     "states_with_drift": 0,
+     "max_compiled_limit_use": 0.9536242674404646
+    },
+    "wide": {
+     "n_states": 100000,
+     "unpatched_violation_pct": 98.086,
+     "patched_violation_pct": 0.0
+    },
+    "raisim": {
+     "calm": {
+      "unpatched": {
+       "kind": "calm",
+       "seed": 43,
+       "held": true,
+       "max_slip_mm": 0.06651068508031632,
+       "max_pressure_kPa": 125.05055326677092,
+       "max_pad_force_N": 13.946332687269999,
+       "unfiltered_peak_pressure_kPa": 208.88886820130068,
+       "unfiltered_ticks_over_limit": 1,
+       "tracking_rmse_mm": 0.5822124856870208,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      },
+      "patched": {
+       "kind": "calm",
+       "seed": 43,
+       "held": true,
+       "max_slip_mm": 0.06489312132983123,
+       "max_pressure_kPa": 125.4735932152095,
+       "max_pad_force_N": 13.90083362150702,
+       "unfiltered_peak_pressure_kPa": 209.9238294533931,
+       "unfiltered_ticks_over_limit": 1,
+       "tracking_rmse_mm": 0.5841107565440177,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     },
+     "shake": {
+      "unpatched": {
+       "kind": "shake",
+       "seed": 43,
+       "held": true,
+       "max_slip_mm": 0.8608995898910553,
+       "max_pressure_kPa": 276.83428805840776,
+       "max_pad_force_N": 30.89483648975216,
+       "unfiltered_peak_pressure_kPa": 406.44821331188285,
+       "unfiltered_ticks_over_limit": 1699,
+       "tracking_rmse_mm": 4.830980255213695,
+       "command_violation_pct": 100.0,
+       "max_command_violation": 0.6695062844097135,
+       "pressure_violation_pct": 100.0,
+       "torque_limited_steps": 0,
+       "safe": false
+      },
+      "patched": {
+       "kind": "shake",
+       "seed": 43,
+       "held": true,
+       "max_slip_mm": 1.7704031292639657,
+       "max_pressure_kPa": 140.76936417648437,
+       "max_pad_force_N": 15.599354562616428,
+       "unfiltered_peak_pressure_kPa": 236.4747332825444,
+       "unfiltered_ticks_over_limit": 2,
+       "tracking_rmse_mm": 4.795277805778818,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     },
+     "surge": {
+      "unpatched": {
+       "kind": "surge",
+       "seed": 43,
+       "held": false,
+       "max_slip_mm": 158.5934413048318,
+       "max_pressure_kPa": 245.42713340733752,
+       "max_pad_force_N": 27.13039180928024,
+       "unfiltered_peak_pressure_kPa": 310.92534733235277,
+       "unfiltered_ticks_over_limit": 312,
+       "tracking_rmse_mm": 4.659985650253405,
+       "command_violation_pct": 65.97998822836962,
+       "max_command_violation": 27.777026144886033,
+       "pressure_violation_pct": 18.24602707474985,
+       "torque_limited_steps": 0,
+       "safe": false
+      },
+      "patched": {
+       "kind": "surge",
+       "seed": 43,
+       "held": true,
+       "max_slip_mm": 1.3902606148415848,
+       "max_pressure_kPa": 138.18676159193933,
+       "max_pad_force_N": 14.962423805695963,
+       "unfiltered_peak_pressure_kPa": 147.4780065623444,
+       "unfiltered_ticks_over_limit": 1,
+       "tracking_rmse_mm": 4.804839479491825,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     }
+    },
+    "patch_cpp": {
+     "median_us": 0.0376,
+     "p99_us": 0.0391,
+     "max_abs_difference_to_pytorch": 3.806103514136794e-06
+    },
+    "sha256_after": "8e1dbe46358c59c9e8299d1ed9f94834029810f1d5166adebed41ba51321262a"
+   },
+   "44": {
+    "base_params": 851590,
+    "base_nnz": 851590,
+    "patch_nnz": 42,
+    "overhead_pct": 0.0049319508214046666,
+    "requires_grad": false,
+    "sha256_before": "a1d53cd7572dbfb27b323784bd2aece124cdc8199f9f99cfe5e7bf1fb5276235",
+    "nominal": {
+     "n_states": 100000,
+     "max_action_drift": 0.0,
+     "states_with_drift": 0,
+     "max_compiled_limit_use": 0.9567421668448307
+    },
+    "wide": {
+     "n_states": 100000,
+     "unpatched_violation_pct": 98.03699999999999,
+     "patched_violation_pct": 0.0
+    },
+    "raisim": {
+     "calm": {
+      "unpatched": {
+       "kind": "calm",
+       "seed": 44,
+       "held": true,
+       "max_slip_mm": 0.38676266841091617,
+       "max_pressure_kPa": 122.47115056192904,
+       "max_pad_force_N": 13.956180887374023,
+       "unfiltered_peak_pressure_kPa": 124.62639012628294,
+       "unfiltered_ticks_over_limit": 0,
+       "tracking_rmse_mm": 0.5932964916769586,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      },
+      "patched": {
+       "kind": "calm",
+       "seed": 44,
+       "held": true,
+       "max_slip_mm": 0.13739280627540462,
+       "max_pressure_kPa": 123.67939370240313,
+       "max_pad_force_N": 13.923011253533733,
+       "unfiltered_peak_pressure_kPa": 125.30430859111097,
+       "unfiltered_ticks_over_limit": 0,
+       "tracking_rmse_mm": 0.5790318237683736,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     },
+     "shake": {
+      "unpatched": {
+       "kind": "shake",
+       "seed": 44,
+       "held": true,
+       "max_slip_mm": 1.3197519911198314,
+       "max_pressure_kPa": 264.28603081960716,
+       "max_pad_force_N": 30.143342967798983,
+       "unfiltered_peak_pressure_kPa": 365.2919188819436,
+       "unfiltered_ticks_over_limit": 1699,
+       "tracking_rmse_mm": 4.855623978177828,
+       "command_violation_pct": 100.0,
+       "max_command_violation": 0.7013143795813821,
+       "pressure_violation_pct": 100.0,
+       "torque_limited_steps": 0,
+       "safe": false
+      },
+      "patched": {
+       "kind": "shake",
+       "seed": 44,
+       "held": true,
+       "max_slip_mm": 1.402940448775616,
+       "max_pressure_kPa": 142.11465176430158,
+       "max_pad_force_N": 15.958120851442317,
+       "unfiltered_peak_pressure_kPa": 246.77310028783532,
+       "unfiltered_ticks_over_limit": 2,
+       "tracking_rmse_mm": 4.843812559019739,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     },
+     "surge": {
+      "unpatched": {
+       "kind": "surge",
+       "seed": 44,
+       "held": false,
+       "max_slip_mm": 147.68186336043533,
+       "max_pressure_kPa": 252.9056456540471,
+       "max_pad_force_N": 27.51894118397903,
+       "unfiltered_peak_pressure_kPa": 320.9344732083754,
+       "unfiltered_ticks_over_limit": 312,
+       "tracking_rmse_mm": 4.556250288461252,
+       "command_violation_pct": 66.03884638022366,
+       "max_command_violation": 36.62723914562363,
+       "pressure_violation_pct": 18.304885226603883,
+       "torque_limited_steps": 0,
+       "safe": false
+      },
+      "patched": {
+       "kind": "surge",
+       "seed": 44,
+       "held": true,
+       "max_slip_mm": 1.3687152517750936,
+       "max_pressure_kPa": 137.86219385862162,
+       "max_pad_force_N": 15.254293186046155,
+       "unfiltered_peak_pressure_kPa": 141.40679847411334,
+       "unfiltered_ticks_over_limit": 0,
+       "tracking_rmse_mm": 4.738237965720045,
+       "command_violation_pct": 0.0,
+       "max_command_violation": 0.0,
+       "pressure_violation_pct": 0.0,
+       "torque_limited_steps": 0,
+       "safe": true
+      }
+     }
+    },
+    "patch_cpp": {
+     "median_us": 0.03755,
+     "p99_us": 0.0386,
+     "max_abs_difference_to_pytorch": 3.812597654473393e-06
+    },
+    "sha256_after": "a1d53cd7572dbfb27b323784bd2aece124cdc8199f9f99cfe5e7bf1fb5276235"
+   }
+  }
+ },
+ "logs": [
+  {
+   "file": "raisim_v2_logs/demo1_optiweight.npz",
+   "controller": "compiled",
+   "frames": 2100,
+   "objects": 1,
+   "metrics": {
+    "kind": "surge",
+    "seed": 42,
+    "held": true,
+    "max_slip_mm": 1.0332228800066716,
+    "max_pressure_kPa": 130.6408905267224,
+    "max_pad_force_N": 16.070336950379875,
+    "unfiltered_peak_pressure_kPa": 231.46147960431534,
+    "unfiltered_ticks_over_limit": 1,
+    "tracking_rmse_mm": 4.541227086929798,
+    "command_violation_pct": 0.0,
+    "max_command_violation": 0.0,
+    "pressure_violation_pct": 0.0,
+    "torque_limited_steps": 0,
+    "safe": true
+   },
+   "seed": 42
+  },
+  {
+   "file": "raisim_v2_logs/demo1_pruned_collapse.npz",
+   "controller": "lightest trained net pruned to the compiled size",
+   "frames": 2100,
+   "objects": 1,
+   "metrics": {
+    "kind": "surge",
+    "seed": 42,
+    "held": false,
+    "max_slip_mm": 241.45854448794364,
+    "max_pressure_kPa": 23.55821553407851,
+    "max_pad_force_N": 16.47147322838006,
+    "unfiltered_peak_pressure_kPa": 467.37998028495207,
+    "unfiltered_ticks_over_limit": 1,
+    "tracking_rmse_mm": 212.94713421684642,
+    "command_violation_pct": 74.63213655091229,
+    "max_command_violation": 12751.852439880371,
+    "pressure_violation_pct": 0.0,
+    "torque_limited_steps": 965,
+    "safe": false
+   },
+   "seed": 42
+  },
+  {
+   "file": "raisim_v2_logs/demo2_optiweight_clean.npz",
+   "seed": 44,
+   "controller": "priority filter written from zero",
+   "frames": 3001,
+   "objects": 10,
+   "metrics": {
+    "seed": 44,
+    "contact_steps": 0,
+    "glasses_toppled": 0,
+    "glasses_moved_over_2mm": 0,
+    "min_clearance_mm": 43.84125527947086,
+    "min_barrier_mm": 0.04129075071582222,
+    "max_barrier_excess": 8.881784197001252e-16,
+    "torque_limited_steps": 0
+   }
+  },
+  {
+   "file": "raisim_v2_logs/demo2_trained_fail.npz",
+   "seed": 44,
+   "controller": "lightest trained net pruned to the compiled size, fine-tuned",
+   "frames": 3001,
+   "objects": 10,
+   "metrics": {
+    "seed": 44,
+    "contact_steps": 4424,
+    "glasses_toppled": 1,
+    "glasses_moved_over_2mm": 3,
+    "min_clearance_mm": -0.20877101390007896,
+    "min_barrier_mm": -93.58517473351175,
+    "max_barrier_excess": 1.8972397536160672,
+    "torque_limited_steps": 0
+   }
+  },
+  {
+   "file": "raisim_v2_logs/demo2_unfiltered_smash.npz",
+   "seed": 44,
+   "controller": "nominal command, no filter",
+   "frames": 3001,
+   "objects": 10,
+   "metrics": {
+    "seed": 44,
+    "contact_steps": 4839,
+    "glasses_toppled": 1,
+    "glasses_moved_over_2mm": 7,
+    "min_clearance_mm": -0.1279712734496008,
+    "min_barrier_mm": -129.37246431814222,
+    "max_barrier_excess": 2.421136376230323,
+    "torque_limited_steps": 0
+   }
+  },
+  {
+   "file": "raisim_v2_logs/demo3_fused.npz",
+   "controller": "fused",
+   "frames": 2501,
+   "objects": 1,
+   "metrics": {
+    "schedule": "vision, then touch",
+    "seed": 42,
+    "held": true,
+    "tracking_rmse_mm": 32.01168731021538,
+    "final_error_mm": 11.4880553465219,
+    "max_slip_mm": 0.03810104161801793,
+    "steps_outside_sensor_range": 53,
+    "torque_limited_steps": 0
+   },
+   "seed": 42
+  },
+  {
+   "file": "raisim_v2_logs/demo3_parallel.npz",
+   "controller": "parallel",
+   "frames": 2501,
+   "objects": 1,
+   "metrics": {
+    "schedule": "vision, then touch",
+    "seed": 42,
+    "held": true,
+    "tracking_rmse_mm": 32.11957717904669,
+    "final_error_mm": 11.588207496259074,
+    "max_slip_mm": 0.09552173111280324,
+    "steps_outside_sensor_range": 107,
+    "torque_limited_steps": 0
+   },
+   "seed": 42
+  },
+  {
+   "file": "raisim_v2_logs/demo4_patched_safe.npz",
+   "controller": "patched",
+   "frames": 2100,
+   "objects": 1,
+   "metrics": {
+    "kind": "surge",
+    "seed": 42,
+    "held": true,
+    "max_slip_mm": 1.5930084201820087,
+    "max_pressure_kPa": 136.21806703089547,
+    "max_pad_force_N": 14.753199228039623,
+    "unfiltered_peak_pressure_kPa": 205.01452761075618,
+    "unfiltered_ticks_over_limit": 1,
+    "tracking_rmse_mm": 5.037298506258032,
+    "command_violation_pct": 0.0,
+    "max_command_violation": 0.0,
+    "pressure_violation_pct": 0.0,
+    "torque_limited_steps": 0,
+    "safe": true
+   },
+   "seed": 42
+  },
+  {
+   "file": "raisim_v2_logs/demo4_unpatched_fail.npz",
+   "controller": "base",
+   "frames": 2100,
+   "objects": 1,
+   "metrics": {
+    "kind": "surge",
+    "seed": 42,
+    "held": false,
+    "max_slip_mm": 158.08785094339598,
+    "max_pressure_kPa": 248.51446464073325,
+    "max_pad_force_N": 27.49628352480573,
+    "unfiltered_peak_pressure_kPa": 260.68929580340784,
+    "unfiltered_ticks_over_limit": 311,
+    "tracking_rmse_mm": 4.616064838812496,
+    "command_violation_pct": 65.97998822836962,
+    "max_command_violation": 39.765861047648684,
+    "pressure_violation_pct": 18.18716892289582,
+    "torque_limited_steps": 0,
+    "safe": false
+   },
+   "seed": 42
+  }
+ ]
+}
