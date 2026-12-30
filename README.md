@@ -1,41 +1,45 @@
-# OptiWeight
+# OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications
 
-### Analytical Weight-Space Compilation for Optimal Lightweight Neural Control
+**Write a control specification. Get a minimal-weight sparse network that runs the solver.**
 
-**No gradient descent. No black-box RL. No retraining.**
-Write down the control law. Get a tiny neural network that solves it.
+[Browser playground](https://jiseong1002016.github.io/OptiWeight) · [Preprint (PDF)](paper/OptiWeight.pdf) · [Results](REPORT.md) · [中文](README_zh.md)
 
-[![Teaser: a safety filter compiled into network weights](media/teaser_OptiWeight_preview.gif)](media/teaser_OptiWeight_28s.mp4)
+OptiWeight is open-source, lightweight Weight-Space Programming (WSP) infrastructure for small, known-model control tasks. Specify a quadratic program (QP), a control barrier function (CBF) filter, hysteresis or a gated addition to a frozen policy. The compiler builds a sparse PyTorch ReLU or GRU network without training, checks output bounds, re-checks the INT8 version and exports a C++17 header. “Minimal-weight” is a design goal. The compiler does not certify a global minimum, and a finite solver budget can leave residual error.
 
-[**Live demo**](https://jiseong1002016.github.io/OptiWeight) · [**Paper (PDF)**](paper/OptiWeight.pdf) · [**One-page report**](REPORT.md) · [中文](README_zh.md)
+[![OptiWeight compiler and simulated control benchmark](media/teaser_OptiWeight_preview.gif)](media/teaser_OptiWeight_28s.mp4)
 
-OptiWeight turns a control specification (a quadratic program, a barrier-function safety filter, a hysteresis automaton, or an add-on safety rule) into an ordinary sparse neural network. The network runs the solver iteration exactly and exports as PyTorch or as a C++17 header.
+**RaiSim video** · Track 2 simulation preview pending at `media/raisim/teaser_OptiWeight_raisim_30s.mp4`.
 
-## Results
+## Weight reduction vs lightest matched trained network
 
-| Task | Compiled weights | Distance to optimum: compiled | Best trained network | Violations under shift: compiled | Trained, original data | Trained, shifted data included |
-|---|---:|---:|---:|---:|---:|---:|
-| Grasp force | **22** | 7.1e-7 N | 0.049 N | **0%** | 59.2 to 85.9% | 0.1 to 0.7% |
-| Barrier filter | **63** | 2.6e-3 m/s² | 0.019 m/s² | **0%** | 10.9 to 23.7% | 0.4 to 0.9% |
-| Hybrid force law | **35** | 5.0e-7 N | 0.014 N | **0%** | 16.5 to 30.0% | 0.2 to 1.9% |
+**No tested trained configuration matched both accuracy and feasibility.** The percentage is therefore unavailable on all three tasks. The last row asks a narrower question about feasibility alone.
 
-How to read this table:
+| Task and match | OptiWeight NNZ (hand / default) | Lightest matched trained NNZ | Weight Reduction (%) | K (hand / default) | Sparse MACs/step (hand / default) | Caveat |
+|---|---:|---:|---:|---:|---:|---|
+| T1 grasp force | 22 / 184 | None of 36 | N/A | 1 / 96 | 21 / 13,095 | Cone vs faceted default |
+| T2 barrier filter | 63 / 114 | None of 19 | N/A | 192 / 128 | 6,548 / 9,504 | Sampled coupled constraints |
+| T3 hybrid force | 35 / 67 | None of 18 | N/A | 1 / 1 | 26 / 52 | One recurrent tick, guard sensitivity |
+| T1 feasibility only | 22 / — | 252 | **91.27%** | 1 / — | 21 / — | Output clip, larger error |
 
-- These three networks were specialized by hand for each task, using the compiler's rules. The compiler's own defaults are larger (next table).
-- Trained networks have 250 to 25,000 weights and three seeds per setting. Distances are in-distribution means, and the trained column is the best over all methods and sizes.
-- The violation columns show primal-dual training. Each value is a mean over three seeds, and the range covers the network sizes. A violation is a limit exceeded by more than 0.01.
-- On the grasp task, a trained network with an output clip also has no violations. Staying within limits does not require compilation. Accuracy at this size, without data, is what compilation adds.
-- Everything uses 32-bit weights and simulated data.
+**Match rule.** For this post-hoc comparison on simulated FP32 data, a trained configuration must match or improve the hand-built network's violation rate (residual > 0.01) and mean action error against the reference on **both** in-distribution (ID) and shifted (OOD) tests. We use the mean over seeds 42, 43 and 44 for each method and size. The 73 gradient-trained configurations include clipped and looped baselines. RL returns use a different evaluation and cannot supply this denominator.
 
-What the compiler produces from its default specifications:
+| Mean reference error | Hand ID | Hand OOD | Lowest trained ID | Lowest trained OOD |
+|---|---:|---:|---:|---:|
+| T1, L2 (N) | 7.109e−7 | 1.001e−6 | 0.04931 | 0.009142 |
+| T2, L2 (m/s²) | 0.002639 | 0.004497 | 0.01893 | 0.1809 |
+| T3, absolute (N) | 4.953e−7 | 4.609e−7 | 0.01376 | 0.1573 |
 
-| Controller | Nonzero weights | FP32 table | INT8 table |
+Trained minima are per column and may come from different networks. Hand-built violation rates were 0% on each sampled split. For feasibility alone, 18 clipped T1 configurations matched, including three tied at 252 actual NNZ (target 250). The most accurate of those three on ID had 0.1246 N mean error. **100 × (1 − 22/252) = 91.27%** fewer stored entries for this restricted comparison. No T2 or T3 configuration matched even on feasibility alone.
+
+**What the counts include.** NNZ counts stored nonzero weights and biases once. K counts solver iterations, or one pass/tick. MACs sum nonzero matrix entries at each use, including the encoder and readout. T2 costs 20 + 34 × 192 for the hand build. The clipped T1 MLP uses one pass and 228 MACs. Bias additions, normalization, nonlinearities, elementwise gates and clipping are outside these counts. A dense kernel can do more work. Hand-written C++ projected gradient was faster in a separate dual-solver test.
+
+The compiler defaults use different specifications. They have no paired training comparison here, so we give their costs only. Weight tables exclude code.
+
+| Default | NNZ | FP32 table | INT8 table |
 |---|---:|---:|---:|
 | Grasp QP | 184 | 1,652 B | 932 B |
 | Multi-barrier filter | 114 | 900 B | 520 B |
 | Hysteresis automaton | 67 | 468 B | 276 B |
-
-Table sizes exclude code.
 
 ## Quickstart
 
@@ -72,7 +76,13 @@ INT8 needs care too. The compiler adds margins and re-checks the INT8 network. R
 
 ## Prior work
 
-The core step is not new. [ReLU-QP](https://arxiv.org/abs/2311.18056) (Bishop et al., 2023) rewrote ADMM for quadratic programs as a weight-tied ReLU network, aimed at fast solves on GPUs. [TinyMPC](https://arxiv.org/abs/2310.16985) runs ADMM-based predictive control on microcontrollers. We add a compiler for several kinds of control specification, bounds on the number of weights, output checks, and modules that attach to trained policies. The term *weight-space programming* comes from [Takehi et al. (2026)](https://rikiyat.github.io/blog/weight-space-programming/).
+Designed networks for constrained optimization go back to [Kennedy & Chua (1988)](https://doi.org/10.1109/31.1783) and [Bouzerdoum & Pattison (1993)](https://doi.org/10.1109/72.207617). Robotics examples include redundancy resolution under joint limits by [Zhang, Wang & Xia (2003)](https://doi.org/10.1109/TNN.2003.810607) and grasp-force optimization by [Xia, Wang & Fok (IEEE T-RA 2004)](https://doi.org/10.1109/TRA.2004.824946).
+
+[Karg & Lucia (IEEE Transactions on Cybernetics, 2020)](https://arxiv.org/abs/1806.10644) studied ReLU representations of linear MPC laws. [Schulze Darup (ECC 2020)](https://doi.org/10.23919/ECC51009.2020.9143957) covered piecewise-affine maps with maxout networks. [ReLU-QP (Bishop et al., ICRA 2024)](https://doi.org/10.1109/ICRA57147.2024.10611249) encoded ADMM as a tied ReLU network. [Lupu & Necoara (2024)](https://arxiv.org/abs/2401.05076) unfolded projected gradient for MPC, and [Beylunioglu et al. (2025)](https://arxiv.org/abs/2510.23737) derived QP network weights without training. [TinyMPC (Nguyen et al., ICRA 2024)](https://doi.org/10.1109/ICRA57147.2024.10610987) targets ADMM-based MPC on microcontrollers.
+
+[Tracr (Lindner et al., NeurIPS 2023)](https://arxiv.org/abs/2301.05062) and [ALTA (Shaw et al., TMLR 2025)](https://arxiv.org/abs/2410.18077) compile programs into transformers. [Progressive Neural Networks (Rusu et al., 2016)](https://arxiv.org/abs/1606.04671) add capacity beside frozen networks. [REASSURE (Fu & Li, ICLR 2022)](https://arxiv.org/abs/2110.07682) studies local repairs. [Stranghöner et al. (Nov 2026, blog)](https://jstranghoener.github.io/blog/robotic-weight-space-programming/) wrote controllers into unused units of an existing robot policy. OptiWeight reuses structurally isolated slots when available and appends units when needed. The policy experiment reports in-place reuse.
+
+[Takehi et al. (Nov 2026, blog)](https://rikiyat.github.io/blog/weight-space-programming/) introduced the term *weight-space programming*. [Elsayed et al. (Dec 2026, preprint)](https://arxiv.org/abs/2612.41432) studied LoopedWSP for algorithmic reasoning. OptiWeight brings these solver and compilation ideas into one control-specification interface with output checks, INT8 re-checking and C++17 export.
 
 ## Repository
 
@@ -82,7 +92,7 @@ The core step is not new. [ReLU-QP](https://arxiv.org/abs/2311.18056) (Bishop et
 - `docs/`: project page and browser playground
 - `paper/`: preprint
 
-Run the tests with `pip install -e ".[test]"` and `pytest`. They need g++ and pdflatex and take about two minutes. They cover the compiler and the theory. The benchmark training scripts, the grasp controller and the Raisin plugin shown in the video are not in this repository.
+Run the tests with `pip install -e ".[test]"` and `pytest`. They need g++ and pdflatex and take about two minutes. They cover the compiler and the theory. The benchmark training scripts, the grasp controller and the Raisin replay plugin are not in this repository.
 
 ## RaiSim
 
@@ -106,7 +116,7 @@ The grasping study in the paper ran in [RaiSim](https://raisim.com). RaiSim asks
 
 ```bibtex
 @misc{kim2026optiweight,
-  title  = {OptiWeight: Analytical Weight-Space Compilation for Optimal Lightweight Neural Control},
+  title  = {OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications},
   author = {Kim, Jiseong},
   year   = {2026},
   note   = {Preprint},

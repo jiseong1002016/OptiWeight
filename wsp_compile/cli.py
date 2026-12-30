@@ -4,7 +4,7 @@ Commands:
   - compile    : Compile a YAML/JSON spec (or built-in preset) and report NNZ/ROM stats
   - certify    : Compile + run automatic post-compilation verification pass
   - export-cpp : Compile + emit zero-dependency FP32 / INT8 W8-B16 C++17 CSR header (+ optional g++ parity)
-  - demo       : End-to-end showcase across all 4 optimal-control benchmarks (T1 ~ T4)
+  - demo       : End-to-end showcase across all 4 control benchmarks (T1 ~ T4)
 """
 from __future__ import annotations
 
@@ -213,7 +213,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="optiweight",
-        description="Weight-Space Programming (WSP) analytical optimal-control compiler.",
+        description="OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -239,7 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--json", action="store_true", help="Print JSON output.")
     p_exp.set_defaults(func=_cmd_export_cpp)
 
-    p_demo = sub.add_parser("demo", help="Run full demo across all 4 WSP optimal-control compilers.")
+    p_demo = sub.add_parser("demo", help="Run full demo across all 4 WSP control compilers.")
     p_demo.add_argument("--out-dir", default=None, help="Optional directory to save exported C++17 headers.")
     p_demo.add_argument("--samples", type=int, default=32, help="Certification sample count per benchmark.")
     p_demo.add_argument("--json", action="store_true", help="Print JSON output.")

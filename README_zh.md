@@ -1,41 +1,45 @@
-# OptiWeight
+# OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications
 
-### Analytical Weight-Space Compilation for Optimal Lightweight Neural Control
+**写下控制规格，得到一个尽量少用权重、能运行求解器的稀疏网络。**
 
-**不用梯度下降，不用黑箱强化学习，也不用重新训练。**
-写下控制律，得到一个能求解它的小型神经网络。
+[在线演示](https://jiseong1002016.github.io/OptiWeight) · [预印本 PDF](paper/OptiWeight.pdf) · [结果报告（英文）](REPORT.md) · [English](README.md)
 
-[![演示：把安全滤波器编译成网络权重](media/teaser_OptiWeight_preview.gif)](media/teaser_OptiWeight_28s.mp4)
+OptiWeight 是面向小规模已知模型控制任务的开源轻量级权重空间编程（WSP）基础设施。给定二次规划（QP）、控制障碍函数（CBF）滤波器、迟滞自动机或冻结策略的附加门控规则，编译器无需训练即可生成稀疏的 PyTorch ReLU 或 GRU 网络，检查输出边界，量化至 INT8 后再次检查，并导出 C++17 头文件。减少权重是设计目标，未证明全局最小。有限次迭代后仍可能有残差。
 
-[**在线演示**](https://jiseong1002016.github.io/OptiWeight) · [**论文 PDF**](paper/OptiWeight.pdf) · [**一页技术报告（英文）**](REPORT.md) · [English](README.md)
+[![OptiWeight 编译器与仿真控制基准](media/teaser_OptiWeight_preview.gif)](media/teaser_OptiWeight_28s.mp4)
 
-OptiWeight 把控制规格编译成普通的稀疏神经网络。支持的规格包括二次规划（QP）、控制障碍函数（CBF）安全滤波器、带迟滞的自动机，以及附加的安全规则。网络精确执行求解器的迭代步骤，可以导出为 PyTorch 模型或 C++17 头文件。
+**RaiSim 仿真视频** · 预留路径为 `media/raisim/teaser_OptiWeight_raisim_30s.mp4`，待提供。
 
-## 主要结果
+## 与达到同等表现的最轻训练网络相比，权重减少多少？
 
-| 任务 | 编译网络的非零权重 | 与最优解的距离：编译 | 最好的训练网络 | 分布外违反率：编译 | 训练（原始数据） | 训练（加入分布外数据） |
-|---|---:|---:|---:|---:|---:|---:|
-| 抓取力分配 | **22** | 7.1e-7 N | 0.049 N | **0%** | 59.2% 到 85.9% | 0.1% 到 0.7% |
-| 安全滤波器 | **63** | 2.6e-3 m/s² | 0.019 m/s² | **0%** | 10.9% 到 23.7% | 0.4% 到 0.9% |
-| 混合力控制 | **35** | 5.0e-7 N | 0.014 N | **0%** | 16.5% 到 30.0% | 0.2% 到 1.9% |
+**没有受测训练配置同时达到精度和可行性要求。** 因此三项任务的完整匹配均无法计算减重百分比。末行仅比较可行性。
 
-说明：
+| 任务与标准 | OptiWeight NNZ（手工 / 默认） | 达标训练网络最小 NNZ | 权重减少比例 (%) | K（手工 / 默认） | 每步稀疏 MAC（手工 / 默认） | 限制 |
+|---|---:|---:|---:|---:|---:|---|
+| T1 抓取力 | 22 / 184 | 0/36 达标 | N/A | 1 / 96 | 21 / 13,095 | 锥约束与默认多面近似不同 |
+| T2 障碍滤波 | 63 / 114 | 0/19 达标 | N/A | 192 / 128 | 6,548 / 9,504 | 耦合约束仅抽样检查 |
+| T3 混合力控制 | 35 / 67 | 0/18 达标 | N/A | 1 / 1 | 26 / 52 | 每个时间步执行一次，切换边界敏感 |
+| T1 仅比较可行性 | 22 / — | 252 | **91.27%** | 1 / — | 21 / — | 带输出裁剪，误差更大 |
 
-- 这三个网络按照编译器的规则为每个任务手工定制。编译器的默认输出更大，见下表。
-- 训练网络有 250 到 25,000 个权重，每种设置 3 个随机种子。距离是分布内测试的平均值，"最好的训练网络"取自所有方法和规模。
-- 违反率来自原始对偶训练，每个数值是 3 个随机种子的平均值，范围对应不同的网络规模。超出限制 0.01 以上算作违反。
-- 在抓取任务上，给训练网络加输出截断后也没有违反。因此，满足约束并不一定需要编译。编译的优势是不用数据、网络很小，同时更精确。
-- 全部使用 32 位权重和仿真数据。
+**事后比较标准。** 在 FP32 仿真数据上，每种方法和规模取种子 42、43、44 的平均值。分布内（ID）与分布外（OOD）两个测试集上，违反率（残差 > 0.01）和相对参考动作的平均误差都不能高于手工网络。共比较 73 种梯度训练配置，包括输出裁剪和循环基线。强化学习的闭环回报不提供同口径的误差，不能用作分母。
 
-编译器默认规格的输出：
+| 平均动作误差 | 手工 ID | 手工 OOD | 训练最低 ID | 训练最低 OOD |
+|---|---:|---:|---:|---:|
+| T1，L2（N） | 7.109e−7 | 1.001e−6 | 0.04931 | 0.009142 |
+| T2，L2（m/s²） | 0.002639 | 0.004497 | 0.01893 | 0.1809 |
+| T3，绝对值（N） | 4.953e−7 | 4.609e−7 | 0.01376 | 0.1573 |
 
-| 控制器 | 非零权重 | FP32 权重表 | INT8 权重表 |
+各列最低值可能来自不同网络。手工网络在两组样本上的违反率均为 0%。仅看可行性，T1 有 18 种带裁剪配置达标，其中三种并列最小，实际 NNZ 为 252（目标 250）。这三种中最低的 ID 平均误差为 0.1246 N。仅在这一标准下，手工网络少用 **100 × (1 − 22/252) = 91.27%** 的非零参数。T2 和 T3 连可行性也没有匹配项。
+
+**计数口径。** NNZ 将非零权重和偏置各存一次。K 为迭代次数或单次前向计算。每步 MAC 按实际调用次数累加矩阵非零项，包含编码和读出。手工 T2 为 20 + 34 × 192。T1 裁剪网络一次前向计算用 228 MAC。不计偏置加法、归一化、激活、逐元素门控与裁剪。稠密内核的实际计算量可能更高。在另一组对偶求解器计时中，手写 C++ 投影梯度更快。
+
+编译器默认规格与手工任务不同，缺少对应的训练对照，只报告开销。下表不含代码。
+
+| 默认控制器 | NNZ | FP32 表 | INT8 表 |
 |---|---:|---:|---:|
 | 抓取 QP | 184 | 1,652 字节 | 932 字节 |
-| 多障碍安全滤波器 | 114 | 900 字节 | 520 字节 |
+| 多障碍滤波器 | 114 | 900 字节 | 520 字节 |
 | 迟滞自动机 | 67 | 468 字节 | 276 字节 |
-
-大小不含代码。
 
 ## 快速开始
 
@@ -72,7 +76,19 @@ INT8 也要谨慎。编译器会加入余量，并重新检查 INT8 网络。如
 
 ## 相关工作
 
-核心步骤并不是我们首先提出的。[ReLU-QP](https://arxiv.org/abs/2311.18056)（Bishop 等，2023）已经把求解 QP 的 ADMM 改写成权重共享的 ReLU 网络，目标是在 GPU 上快速求解。[TinyMPC](https://arxiv.org/abs/2310.16985) 在微控制器上运行基于 ADMM 的预测控制。我们增加了面向多种控制规格的编译器、权重数量的上下界、输出检查，以及可以加到已训练策略上的模块。"权重空间编程"一词来自 [Takehi 等（2026）](https://rikiyat.github.io/blog/weight-space-programming/)。
+[Kennedy 与 Chua（1988）](https://doi.org/10.1109/31.1783) 和 [Bouzerdoum 与 Pattison（1993）](https://doi.org/10.1109/72.207617) 研究了用设计好的网络求解约束优化问题。机器人领域已有 [Zhang、Wang 与 Xia（2003）](https://doi.org/10.1109/TNN.2003.810607) 的关节受限冗余机械臂解算，以及 [Xia、Wang 与 Fok（IEEE T-RA 2004）](https://doi.org/10.1109/TRA.2004.824946) 的多指手抓取力优化。
+
+[Karg 与 Lucia（IEEE Transactions on Cybernetics，2020）](https://arxiv.org/abs/1806.10644) 研究了线性 MPC 控制律的 ReLU 表示。[Schulze Darup（ECC 2020）](https://doi.org/10.23919/ECC51009.2020.9143957) 用 maxout 网络表示分段仿射函数。[ReLU-QP（Bishop 等，ICRA 2024）](https://doi.org/10.1109/ICRA57147.2024.10611249) 将 ADMM 写成共享权重的 ReLU 网络。[Lupu 与 Necoara（2024）](https://arxiv.org/abs/2401.05076) 展开 MPC 的投影梯度迭代，[Beylunioglu 等（2025）](https://arxiv.org/abs/2510.23737) 无需训练即可推导 QP 网络权重。[TinyMPC（Nguyen 等，ICRA 2024）](https://doi.org/10.1109/ICRA57147.2024.10610987) 在微控制器上运行基于 ADMM 的 MPC。
+
+[Tracr（Lindner 等，NeurIPS 2023）](https://arxiv.org/abs/2301.05062) 和 [ALTA（Shaw 等，TMLR 2025）](https://arxiv.org/abs/2410.18077) 把程序编译成 Transformer。[Progressive Neural Networks（Rusu 等，2016）](https://arxiv.org/abs/1606.04671) 在冻结网络旁增加容量，[REASSURE（Fu 与 Li，ICLR 2022）](https://arxiv.org/abs/2110.07682) 研究局部修复。[Stranghöner 等（2026 年 11 月，博客）](https://jstranghoener.github.io/blog/robotic-weight-space-programming/) 将控制器写入机器人策略中未使用的单元。编译器优先复用结构上隔离的空闲单元，容量不足时追加门控单元。抓取策略实验采用原位复用。
+
+“权重空间编程”一词来自 [Takehi 等（2026 年 11 月，博客）](https://rikiyat.github.io/blog/weight-space-programming/)。[Elsayed 等（2026 年 12 月，预印本）](https://arxiv.org/abs/2612.41432) 的 LoopedWSP 研究算法推理。OptiWeight 将多种控制规格、输出检查、INT8 复查和 C++17 导出整合到一个接口中。
+
+### 中文社交平台文案（草稿）
+
+OptiWeight 将已知模型的控制规格编译成稀疏网络，可复查 INT8 并导出 C++17。仿真中，73 种训练配置均未在两组测试上同时匹配动作误差和违反率。仅比较抓取力违反率，手工网络 22 NNZ 对带输出裁剪的训练网络 252 NNZ，少 91.27%（各运行一次，每步 21 对 228 个稀疏 MAC）。默认编译器另计。独立对偶计时中手写 C++ 更快。
+
+相关工作见上文链接。约束优化与机器人控制沿用 Kennedy 与 Chua（1988）、Bouzerdoum 与 Pattison（1993）、Zhang、Wang 与 Xia（2003）、Xia、Wang 与 Fok（2004）等研究。控制律与求解器参考 Karg 与 Lucia、Schulze Darup、ReLU-QP、Lupu 与 Necoara、Beylunioglu 等及 TinyMPC。编译与修复参考 Tracr、ALTA、Progressive Neural Networks、REASSURE、Stranghöner 等、Takehi 等和 Elsayed 等的 LoopedWSP。
 
 ## 仓库内容
 
@@ -82,7 +98,7 @@ INT8 也要谨慎。编译器会加入余量，并重新检查 INT8 网络。如
 - `docs/`：项目主页和浏览器演示
 - `paper/`：预印本
 
-运行测试：`pip install -e ".[test]"`，然后执行 `pytest`。需要 g++ 和 pdflatex，大约两分钟。测试覆盖编译器和理论部分。基准实验的训练脚本、抓取控制器以及视频中的 Raisin 插件不包含在本仓库中。
+运行测试：`pip install -e ".[test]"`，然后执行 `pytest`。需要 g++ 和 pdflatex，大约两分钟。测试覆盖编译器和理论部分。基准实验的训练脚本、抓取控制器以及Raisin 回放插件不包含在本仓库中。
 
 ## RaiSim
 
@@ -106,7 +122,7 @@ INT8 也要谨慎。编译器会加入余量，并重新检查 INT8 网络。如
 
 ```bibtex
 @misc{kim2026optiweight,
-  title  = {OptiWeight: Analytical Weight-Space Compilation for Optimal Lightweight Neural Control},
+  title  = {OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications},
   author = {Kim, Jiseong},
   year   = {2026},
   note   = {Preprint},

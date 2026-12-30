@@ -1,7 +1,6 @@
 """Analytical weight-space compilers (`compile_qp`, `compile_cbf`, `compile_hybrid`, `compile_nullspace`).
 
-Compiles declarative optimal-control specifications directly into minimal-NNZ,
-exact-equivalent standard PyTorch neural networks (`nn.Linear`, `nn.GRU`, `ReLU`,
+Compiles declarative control specifications directly into sparse standard PyTorch neural networks (`nn.Linear`, `nn.GRU`, `ReLU`,
 `tanh`, `sigmoid`) with ZERO gradient descent, alongside CSR sparse tables and
 exact FP32 / INT8 W8-B16 ROM footprint accounting.
 """
@@ -130,7 +129,7 @@ class LoopedADMMBlock(nn.Module):
 
 
 class LoopedADMMNet(nn.Module):
-    """Exact-equivalent standard PyTorch Looped ReLU Network for convex QP & Multi-CBF-QP."""
+    """Fixed-budget PyTorch looped ReLU network for convex QP & Multi-CBF-QP."""
 
     def __init__(
         self,
@@ -371,7 +370,7 @@ def _deployment_bias(net, spec, meta):
 
 
 def compile_qp(spec: EllipticQPSpec) -> CompiledController:
-    """Analytically compile an `EllipticQPSpec` into a minimal-NNZ `LoopedADMMNet` (ZERO GD)."""
+    """Analytically compile an `EllipticQPSpec` into a sparse `LoopedADMMNet` (ZERO GD)."""
     t0 = time.perf_counter()
     d = spec.control_dim
     Q = spec.cost_matrix()
@@ -473,7 +472,7 @@ def compile_qp(spec: EllipticQPSpec) -> CompiledController:
 
 
 def compile_cbf(spec: MultiCBFSpec) -> CompiledController:
-    """Analytically compile a `MultiCBFSpec` into a minimal-NNZ `LoopedADMMNet` (ZERO GD)."""
+    """Analytically compile a `MultiCBFSpec` into a sparse `LoopedADMMNet` (ZERO GD)."""
     t0 = time.perf_counter()
     nx = spec.state_dim
     d = spec.control_dim
@@ -655,7 +654,7 @@ class HybridGateNet(nn.Module):
 
 
 def compile_hybrid(spec: HybridGateSpec) -> CompiledController:
-    """Analytically compile a `HybridGateSpec` into a minimal-NNZ `HybridGateNet` (ZERO GD)."""
+    """Analytically compile a `HybridGateSpec` into a sparse `HybridGateNet` (ZERO GD)."""
     t0 = time.perf_counter()
     nx = spec.state_dim
     d = spec.control_dim
@@ -675,7 +674,6 @@ def compile_hybrid(spec: HybridGateSpec) -> CompiledController:
         for p in net.parameters():
             p.zero_()
 
-        # 1. Compile each Schmitt-trigger hysteresis switch into 1 exact GRU hidden neuron!
         #    r_t = sigmoid(beta * (w^T x - theta_on + (theta_on - theta_off) * h_{t-1}))
         #    z_t = sigmoid(-110) == 0.0 (bit-exact in float32)
         #    n_t = tanh(12.0 * r_t)  ->  0.0 (OFF) or 1.0 (ON, bit-exact in float32!)
@@ -759,7 +757,6 @@ def compile_hybrid(spec: HybridGateSpec) -> CompiledController:
 
 
 # ---------------------------------------------------------------------------
-# 4. Orthogonal Null-Space Safety / Adaptation Patch (`compile_nullspace`)
 # ---------------------------------------------------------------------------
 class NullSpacePatchedGRU(nn.Module):
     """Standard `ProprioGRUNet`-compatible GRU + LeakyReLU MLP container."""
@@ -824,7 +821,7 @@ class NullSpacePatchedGRU(nn.Module):
 
 
 class NullSpacePatchedMLP(nn.Module):
-    """Standard 2-layer ReLU MLP container supporting exact orthogonal null-space patches."""
+    """Two-layer ReLU MLP with isolated units for gated patches."""
 
     def __init__(self, in_dim: int, hidden_dim: int, out_dim: int) -> None:
         super().__init__()
@@ -839,7 +836,7 @@ class NullSpacePatchedMLP(nn.Module):
 
 
 def _spectral_nullspace_audit(mat: np.ndarray, abs_tol: float = 1e-6) -> Dict[str, Any]:
-    """Exact float64 SVD rank & right null-space audit."""
+    """Numerical rank and right null space from float64 SVD."""
     A = np.asarray(mat, dtype=np.float64)
     m, n = A.shape
     _, s, Vt = np.linalg.svd(A, full_matrices=True)
@@ -860,7 +857,7 @@ def _spectral_nullspace_audit(mat: np.ndarray, abs_tol: float = 1e-6) -> Dict[st
 
 
 def _build_default_base_gru(spec: NullSpacePatchSpec, seed: int = 2027) -> NullSpacePatchedGRU:
-    """Create a deterministic trained-like base GRU with reserved null-space slots zeroed."""
+    """Create a deterministic trained-like base GRU with reserved patch slots zeroed."""
     H_base = spec.base_hidden_dim
     H_tot = H_base + spec.reserved_slots
     head_tot = spec.head_dim if spec.head_dim is not None else H_tot
@@ -892,7 +889,7 @@ def _build_default_base_gru(spec: NullSpacePatchSpec, seed: int = 2027) -> NullS
 
 
 def _build_default_base_mlp(spec: NullSpacePatchSpec, seed: int = 2027) -> NullSpacePatchedMLP:
-    """Create a deterministic trained-like base MLP with reserved null-space slots zeroed."""
+    """Create a deterministic trained-like base MLP with reserved patch slots zeroed."""
     H_base = spec.base_hidden_dim
     H_tot = H_base + spec.reserved_slots
     rng = torch.Generator().manual_seed(seed)
@@ -1231,7 +1228,7 @@ def compile_nullspace(
     spec: NullSpacePatchSpec,
     base_module: Optional[nn.Module] = None,
 ) -> CompiledController:
-    """Analytically compile an orthogonal null-space patch onto a GRU or MLP (ZERO GD)."""
+    """Compile gates in isolated or appended units of a GRU or MLP."""
     t0 = time.perf_counter()
     if spec.target_arch == "gru":
         _base_net, patched, meta = _compile_nullspace_gru(spec, base_module)

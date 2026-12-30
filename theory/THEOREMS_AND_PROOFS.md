@@ -1,6 +1,6 @@
-# Theoretical Foundations of Weight-Space Compilation for Optimal Lightweight Neural Control
+# OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications — Theory
 
-> **Scope**: This document gives the statements and proofs behind *"OptiWeight: Analytical Weight-Space Compilation for Optimal Lightweight Neural Control"*. It covers $d$-dimensional, $m$-constraint strongly convex control laws (box bounds, polyhedral CBFs, inscribed elliptic friction cones), weight counts and separation from depth-2 and smooth architectures, the cost of sound certification, composition with gated units, INT8 (W8-B16) stability for $m \le d$, and guard bands for compiled hysteresis.
+> **Scope**: This document gives the statements and proofs behind *"OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications"*. It covers $d$-dimensional, $m$-constraint strongly convex control laws (box bounds, polyhedral CBFs, inscribed elliptic friction cones), weight counts, a two-dimensional depth-2 example and smooth approximation error, the cost of sound certification, composition with gated units, INT8 (W8-B16) stability for $m \le d$, and guard bands for compiled hysteresis.
 >
 > **What is not claimed**: no theorem here shows that gradient descent fails; finite loop counts guarantee the actuator box but not $Au \le b$; and for $m > d$ no computable contraction factor is available.
 
@@ -8,7 +8,7 @@
 
 ## 0. Standing Notation & Explicit Assumptions
 
-Let $u \in \mathbb{R}^d$ denote the control action, $x \in \mathbb{R}^{n_x}$ the robot state/observation vector, and consider the parametric constrained quadratic optimal control problem:
+Let $u \in \mathbb{R}^d$ denote the control action, $x \in \mathbb{R}^{n_x}$ the robot state/observation vector, and consider the parametric quadratic control problem:
 $$\begin{aligned}
 u^\star(x) \;=\; \arg\min_{u \in \mathcal{B}(x)} \;\;& f(u; x) := \frac{1}{2} u^\top Q u + q(x)^\top u \\
 \text{s.t.} \;\;& A u \le b(x), \qquad \mathcal{B}(x) := [l(x),\, h(x)] \subseteq \mathbb{R}^d,
@@ -26,26 +26,26 @@ We enforce the following **explicit assumptions** (referenced precisely in every
 
 ---
 
-## 1. Theorem 1 — Exact Analytical Compilation & Geometric Contraction
+## 1. Theorem 1 — Solver iteration encoding & Geometric Contraction
 
 ### Statement
 
-**Theorem 1 (Exact Analytical Compilation, Minimal Sparse NNZ, and Geometric KKT Contraction).**
+**Theorem 1 (Solver iteration encoding, sparse storage, and Geometric KKT Contraction).**
 Consider the parametric constrained QP (P) under **Assumptions A1–A2**, and let $u^\star(x)$ be its unique global optimum.
 
-1. **(Exact Box-Constrained Compilation — General Sparse $Q \succ 0$):**
+1. **(Box-constrained projected-gradient step — General Sparse $Q \succ 0$):**
    When $m = 0$ (box constraints $\mathcal{B} = [l, h]$ only), one projected gradient (PG) step $u^{(k+1)} = \Pi_{[l, h]}(u^{(k)} - \eta (Q u^{(k)} + q))$ with $\eta = \frac{2}{\mu + L}$ compiles with **zero approximation error** over $\mathbb{R}$ into a single weight-tied 1-layer residual ReLU block $\Phi_{\text{PG}}$ of width $4d$ and exact nonzero weight count
    $$\operatorname{nnz}(\Phi_{\text{PG}}) = 2\operatorname{nnz}(I_d - \eta Q) + 12d \;\stackrel{\text{A3}}{=}\; O(d).$$
    For any $u^{(0)} \in \mathbb{R}^d$ and every loop count $K \ge 1$, the $K$-loop network output $u^{(K)} = \Phi_{\text{PG}}^K(u^{(0)})$ satisfies:
-   - **Anytime exact feasibility**: $u^{(K)} \in [l, h]$ for all $K \ge 1$;
+   - **Box feasibility at each step**: $u^{(K)} \in [l, h]$ for all $K \ge 1$;
    - **Global geometric contraction**:
      $$\|u^{(K)} - u^\star\|_2 \;\le\; \rho_{\text{PG}}^K \|u^{(0)} - u^\star\|_2, \qquad \rho_{\text{PG}} := \frac{L - \mu}{L + \mu} = \frac{\kappa - 1}{\kappa + 1} < 1.$$
 
-2. **(Exact Constrained QP Compilation — Box + Polyhedral CBF + Inscribed Elliptic Friction Cone):**
+2. **(Constrained QP iteration — Box + Polyhedral CBF + Inscribed Elliptic Friction Cone):**
    Suppose $Q = \operatorname{diag}(Q_1, \dots, Q_d)$ satisfies A1 (or $\mathcal{B} = \mathbb{R}^d$ with sparse-invertible $Q$; see Remark 1.2 for non-diagonal sparse $Q$ via PDHG without inversion). Define the exact Dual Projected Gradient (DPG) operator
    $$\lambda^{(k+1)} = \operatorname{ReLU}\!\big(\lambda^{(k)} + \alpha (A u^{(k)} - b)\big), \qquad u^{(k+1)} = \Pi_{[l, h]}\!\big(-Q^{-1}(q + A^\top \lambda^{(k+1)})\big), \tag{1}$$
    initialized at $\lambda^{(0)} = \mathbf{0}$, $u^{(0)} = \Pi_{[l, h]}(-Q^{-1} q)$, with step size $\alpha > 0$. Then:
-   - **(Exact Zero-Error Compilation & $O(d + m)$ NNZ)**: One iteration of Eq. (1) compiles **identically (zero error over $\mathbb{R}$)** into a weight-tied 2-sublayer unnormalized Looped Transformer / ReLU residual block $\Phi_{\text{DPG}}$ operating on residual stream $z^{(k)} = [u^{(k)}; \lambda^{(k)}; q; b; l; h] \in \mathbb{R}^{4d+2m}$ (Layer 0: dual ascent, $3m$ ReLUs [or $2m$ for $\lambda^{(0)} \ge 0$]; Layer 1: primal box solve, $4d$ ReLUs) with exact nonzero count
+   - **(Iteration encoding over the reals & $O(d + m)$ NNZ)**: One iteration of Eq. (1) compiles **identically (zero error over $\mathbb{R}$)** into a weight-tied 2-sublayer unnormalized Looped Transformer / ReLU residual block $\Phi_{\text{DPG}}$ operating on residual stream $z^{(k)} = [u^{(k)}; \lambda^{(k)}; q; b; l; h] \in \mathbb{R}^{4d+2m}$ (Layer 0: dual ascent, $3m$ ReLUs [or $2m$ for $\lambda^{(0)} \ge 0$]; Layer 1: primal box solve, $4d$ ReLUs) with exact nonzero count
      $$\operatorname{nnz}(\Phi_{\text{DPG}}) = 3\operatorname{nnz}(A) + 12d + 7m \;\stackrel{\text{A3}}{\le}\; 12d + (3s_A + 7)m = O(d + m),$$
      completely independent of target accuracy $\epsilon$ and loop count $K$.
    - **(Anytime Feasibility & Exact Primal Stationarity)**: For every $K \ge 1$, the compiled iterate $(u^{(K)}, \lambda^{(K)})$ satisfies **exact** box feasibility $u^{(K)} \in [l, h]$, **exact** dual feasibility $\lambda^{(K)} \ge 0$, and **exact** primal stationarity $0 \in Q u^{(K)} + q + A^\top \lambda^{(K)} + N_{\mathcal{B}}(u^{(K)})$.
@@ -66,7 +66,7 @@ Consider the parametric constrained QP (P) under **Assumptions A1–A2**, and le
        $$u_{\text{out}}^{(K)} \in [l, h] \text{ exactly}, \qquad \|v^{K+1} - v^K\|_2 \le \sqrt{\tfrac{\alpha_r}{2 - \alpha_r}}\,\frac{\|v^1 - v^\star\|_2}{\sqrt{K}} \quad \text{(squared residual } O(1/K)\text{)},$$
        $$[A u_{\text{out}}^{(K)} - b]_+ \;\le\; \frac{1}{\alpha_r}\big[[-A \;\; I_m](v^{K+1} - v^K)\big]_+ \;\text{ componentwise}, \qquad \big\|[A u_{\text{out}}^{(K)} - b]_+\big\|_2 \;\le\; \delta_K := \sqrt{\frac{1 + \|A\|_2^2}{\alpha_r (2 - \alpha_r)}}\;\frac{\|v^1 - v^\star\|_2}{\sqrt{K}}. \tag{1d}$$
        Convergence is eventually linear, because the update is piecewise affine, but the rate constant is again not computed.
-   - **(What finite $K$ does and does not guarantee)**: For every $K \ge 1$, (a)–(c) guarantee the box $[l, h]$. **None of them guarantees $A u \le b$ at finite $K$.** To guarantee it, solve with the tightened right-hand side $b - \delta$, where $\delta$ bounds the truncation error of the *tightened* problem over $\mathcal{X}$ and is smaller than the Slater margin $\gamma$. The bound $\delta_K$ in (1d) contains the unknown $v^\star$, so it describes the rate rather than supplying a number in advance, and it is loose: on 400 T2-type instances it is still 2.6 at $K = 96$, where the largest measured violation is $1.7\times 10^{-6}$. In practice the violation of a given output is checked directly by evaluating $A u_{\text{out}} - b$, which costs $\operatorname{nnz}(A)$ multiplications. A margin tuned on samples is an empirical margin, not a guarantee. A separate closing step can restore exact feasibility where one exists: for $d = 2$ with suitable wall signs, `wsp_compile` appends a clamp of $u_1$ and then $u_2$ to their feasible intervals. That property comes from the closing step, not from the loop, and the clamped point is optimal only once the loop has converged.
+   - **(What finite $K$ does and does not guarantee)**: For every $K \ge 1$, (a)–(c) guarantee the box $[l, h]$. **None of them guarantees $A u \le b$ at finite $K$.** To guarantee it, solve with the tightened right-hand side $b - \delta$, where $\delta$ bounds the truncation error of the *tightened* problem over $\mathcal{X}$ and is smaller than the Slater margin $\gamma$. The bound $\delta_K$ in (1d) contains the unknown $v^\star$, so it describes the rate rather than supplying a number in advance, and it is loose: on 400 T2-type instances it is still 2.6 at $K = 96$, where the largest measured violation is $1.7\times 10^{-6}$. In practice the violation of a given output is checked directly by evaluating $A u_{\text{out}} - b$, which costs $\operatorname{nnz}(A)$ multiplications. A margin tuned on samples is an empirical margin, not a guarantee. A separate closing step can restore exact feasibility where one exists: for $d = 2$ with suitable wall signs, `wsp_compile` appends a clamp of $u_1$ and then $u_2$ to their feasible intervals. That property comes from the closing step, not from the loop, and clamping alone gives no bound on the action error.
 
 3. **(Elliptic Friction-Cone Compilation Corollary)**:
    Because a finite ReLU network is continuous piecewise-affine, an exact curved second-order elliptic friction cone $\mathcal{K}_{\mu_x,\mu_y} = \{(u_x, u_y, u_n) : \sqrt{(u_x/\mu_x)^2 + (u_y/\mu_y)^2} \le u_n\}$ in control variables $(u_x, u_y, u_n)$ cannot be represented with zero error by finitely many ReLUs. Instead:
@@ -96,9 +96,9 @@ Because $Q = Q^\top$ has spectrum in $[\mu, L]$, the eigenvalues of $I_d - \eta 
 
 ---
 
-**Proof of Part 2 (Exact Constrained DPG Compilation, Contraction & KKT Bounds).**
+**Proof of Part 2 (Constrained DPG iteration, Contraction & KKT Bounds).**
 
-*Step 1 (Exact Zero-Error Compilation & NNZ Count).*
+*Step 1 (Iteration encoding over the reals & NNZ Count).*
 When $Q = \operatorname{diag}(Q_1, \dots, Q_d) \succ 0$, the Lagrangian $\mathcal{L}(u, \lambda) = \sum_{j=1}^d \big(\frac{1}{2} Q_j u_j^2 + (q + A^\top \lambda)_j u_j\big) - \lambda^\top b$ decouples across coordinates $j=1,\dots,d$. Minimizing coordinatewise over $[l_j, h_j]$ yields the exact closed form $u(\lambda) = \Pi_{[l, h]}(-Q^{-1}(q + A^\top \lambda))$.
 On residual stream $z = [u; \lambda; q; b; l; h] \in \mathbb{R}^{4d+2m}$, define the weight-tied block $\Phi_{\text{DPG}}$ with two sequential residual ReLU sub-layers:
 - **Layer 0 (Dual Ascent)**: Updates only the $\lambda$-slice via
@@ -171,69 +171,52 @@ requires **zero matrix inversion**, compiles identically into a 2-sublayer weigh
 
 ---
 
-## 2. Theorem 2 — Minimal Parameter / NNZ Complexity Bound & Architectural Separation from Depth-2 and Smooth Policies
+## 2. Stored weights, terminating kinks and smooth policies
 
-### Statement
+**Proposition (NNZ for the sparse dual construction).** Consider (P) with diagonal $Q$ satisfying A1 and $\operatorname{nnz}(A)=O(m)$. Assume that the input domain contains closed balls of radius $r>0$ within the unconstrained region and within each single-active region. Each input coordinate enters the network through its own counted connections. For uniform action error $\epsilon<\epsilon_0$,
 
-**Theorem 2 (Minimal NNZ Complexity $\Theta(d + m)$ & Architectural Separation from Depth-2 and Smooth Policies).**
-*This theorem compares function classes. It holds however the weights are found, and it says nothing about gradient descent on a looped ReLU network.*
+$$\epsilon_0=r\min\left(\frac1L,\min_i\frac{\|Q^{-1}a_i\|_2}{a_i^\top Q^{-1}a_i}\right),\qquad\operatorname{nnz}(\Theta)\ge d+m.$$
 
-1. **(Matching $\Omega(d + m)$ Lower Bound and $O(d + m)$ Upper Bound):**
-   Consider the class of parametric strongly convex QPs (P) with control dimension $d \ge 1$ and $m \ge 1$ irredundant $s_A$-sparse linear inequality constraints ($\operatorname{nnz}(A) \le s_A m$, $s_A = O(1)$, diagonal $Q \succ 0$ satisfying A1), parameterized online by $(q, b) \in \mathcal{D} \subset \mathbb{R}^{d+m}$ where $\mathcal{D}$ contains an open ball of radius $r > 0$ around an unconstrained feasible point and around $m$ single-active-constraint interior boundary points. Let $f_\Theta : \mathbb{R}^{d+m} \to \mathbb{R}^d$ be **any** neural architecture (feedforward, recurrent, or weight-tied looped of arbitrary finite depth/loops $K$ and arbitrary activations) achieving uniform optimality $\sup_{(q,b)\in\mathcal{D}} \|f_\Theta(q,b) - u^\star(q,b)\|_2 \le \epsilon$.
-   - **Lower Bound**: For every $\epsilon < \epsilon_0 := r \min\!\big(\frac{1}{L},\, \min_i \frac{\|Q^{-1} a_i\|_2}{a_i^\top Q^{-1} a_i}\big)$, any such network must satisfy
-     $$\operatorname{nnz}(\Theta) \;\ge\; d + m \;=\; \Omega(d + m)$$
-     (and $\operatorname{nnz}(\Theta) \ge 2d + m$ for any layered architecture without direct input-to-output skip edges). Moreover, even when $(Q, b)$ are held fixed and encoded inside $\Theta$ (mapping $q \in \mathbb{R}^d \mapsto u^\star(q)$), any fixed-topology locally Lipschitz architecture capable of zero-error compilation across an open neighborhood of diagonal costs $Q$ and irredundant constraint offsets $b$ requires $\operatorname{nnz}(\Theta) \ge d + m$ by Hausdorff dimension invariance.
-   - **Matching Constructive Upper Bound**: By Theorem 1, weight-tied analytical WSP compilation achieves $\sup_{(q,b)\in\mathcal{D}} \|f_{\Theta_{\text{WSP}}}^{(K)}(q,b) - u^\star(q,b)\|_2 \le \epsilon$ with $\operatorname{nnz}(\Theta_{\text{WSP}}) = O(d + m)$ (strictly independent of $\epsilon$) using $K = O(\log(1/\epsilon))$ loops (with the instance constant of Theorem 1; not computable when $m > d$).
+The corresponding storage order is attained by the dual loop under Theorem 1's convergence assumptions. This does not certify the smallest NNZ for any particular instance or for the shipped ADMM back end.
 
-2. **(Formal Separation I — Exponential Depth-2 Width Blow-Up Near Coupled Active-Set Manifolds):**
-   Consider the strongly convex coupled box QP on $\mathbb{R}^d$ ($d \ge 2$, $m = 2d$ constraints, $\gamma > 0$):
-   $$u^\star(q) \;=\; \arg\min_{u \in [-1, 1]^d} \; \frac{1}{2}\|u\|_2^2 + \frac{\gamma}{2}\!\left(\sum_{j=1}^d u_j\right)^{\!2} + q^\top u. \tag{7}$$
-   - **WSP Looped Upper Bound**: Using one global sum register $s = \mathbf{1}^\top u$ (identical in structure to `LoopedWSC`'s Global token), analytical WSP compiles exact Projected Gradient ($\eta = \frac{2}{2+\gamma d}$, $\rho = \frac{\gamma d}{2+\gamma d} < 1$) into a weight-tied looped ReLU network of **exact $\operatorname{nnz}(\Theta_{\text{WSP}}) = 18d + 6 = O(d)$**, achieving $\epsilon$-optimality in $K = \lceil \frac{\log(\|u^{(0)} - u^\star\|_2 / \epsilon)}{\log(1/\rho)} \rceil$ loops.
-   - **Fixed-Depth ReLU Lower Bound**: The exact optimal control law $u^\star(q)$ possesses at least $d \cdot 2^{d-1}$ full-dimensional $(d-1)$-dimensional active-set switching facets with **pairwise non-collinear** unit normals and strictly positive Jacobian jumps $\|\Delta J(\mathcal{F}, i)\|_2 \ge \frac{1}{1+\gamma}$. Consequently, **every** depth-2 feedforward ReLU network $f(q) = W_2 \operatorname{ReLU}(W_1 q + b_1) + b_2$ with width $W < d \cdot 2^{d-1}$ leaves at least one switching facet uncovered on an open patch and therefore incurs a strictly positive $L_\infty$ error $\sup_q \|f(q) - u^\star(q)\|_2 > 0$; exact representation requires width $W \ge d \cdot 2^{d-1} = \Omega(d \cdot 2^d)$. The comparison is exact representation (depth 2) against $\epsilon$-optimality ($18d + 6$ weights, $K$ loops). No width bound as a function of $\epsilon$ is claimed for depth-2 networks, and the bound does not extend to deeper ones.
+**Proof.**
 
-3. **(Formal Separation II — Universal Smooth-Policy Kink Violation Lower Bound):**
-   Let $\mathcal{M}_i = \{x : a_i^\top u_{\text{unc}}^\star(x) = b_i\}$ be any active-set switching manifold across which the exact optimal law $u^\star$ has normal slope jump $\Delta s_i > 0$ (e.g., $\Delta s_i = 1$ for Euclidean projection onto a CBF half-space $a_i^\top u \le b_i$). Then **any** $C^2$-smooth neural policy $f_\Theta$ (such as $\tanh$/SiLU/GELU MLPs/GRUs; ReLU networks are not covered) with curvature bound $\|D^2_\nu f_\Theta\|_\infty \le M_2$ in a $\delta$-tubular neighborhood of $\mathcal{M}_i$ ($\delta \ge \frac{\Delta s_i}{2 M_2}$) suffers the **exact sharp worst-case error lower bound**:
-   $$\sup_{|t| \le \delta} \|f_\Theta(x_0 + t\nu) - u^\star(x_0 + t\nu)\|_2 \;\ge\; \frac{\Delta s_i^2}{16 M_2}. \tag{8}$$
-   Hence any smooth policy either suffers irreducible boundary/optimality violation $\Omega(\Delta s_i^2/M_2)$ (forcing either safety violation $a_i^\top f_\Theta > b_i$ or suboptimality) or must drive weight norms to $M_2 \ge \frac{\Delta s_i^2}{16\epsilon} \to \infty$ as $\epsilon \to 0$.
-
-**Remark 2.1 (What gradient descent does here — measurements, not a theorem).** An earlier version listed "dead-ReLU basins" as a separation from GD, demonstrated with a bias range chosen to produce dead units. That claim is withdrawn. Measured with PyTorch's default initialization instead (`theory/looped_gd_control.py`):
-- *Dead units depend on layer shape.* On $[-1, 1]^n$, 25.5% of units start dead in a 1-input, 2-unit layer, 8.4% with 2 inputs and 16 units, and 0.0% with 8 inputs and 32 units. Dead units therefore do not explain the errors of the benchmark baselines.
-- *Small networks do get stuck.* Two ReLUs represent $\operatorname{clip}(x, -\frac12, \frac12)$ exactly, yet Adam finds that solution in at most 1 of 20 seeds. About half of the failures (9 of 19 at the higher learning rate) start without any dead unit.
-- *GD on the compiled architecture.* On Eq. (7) with $d = 4$ and $K = 12$ (5 seeds, 3 learning rates chosen on validation data, 4,000 Adam steps), the compiled weights reach RMSE $1.1\times10^{-4}$ with 78 nonzeros. The same loop trained with all 376 weights free reaches 0.011–0.048. Trained inside the compiled sparsity pattern it reaches 0.26–1.13. So GD does learn the loop when over-parameterized, at about 100 times the error or more; finding the *sparse* solution is what it struggles with. A larger budget may narrow the gap.
-
----
-
-### Complete Proof of Theorem 2
-
-**Proof of Part 1 (Tight $\Theta(d+m)$ NNZ Bounds).**
-- *Coordinate sensitivity lower bound*: Let $(q_0, b_0) \in \mathcal{D}$ be the center of an $r$-ball in the unconstrained region where $A u^\star(q, b) < b$ and $l < u^\star(q, b) < h$. Perturbing coordinate $q_j$ by $\pm r$ shifts $u^\star_j = -q_j / Q_{jj}$ by $\mp r / Q_{jj}$, so the variation of $u^\star$ across the segment is $2r / Q_{jj} \ge 2r / L$. If input coordinate $q_j$ had zero outgoing nonzero weights in $\Theta$, then $f_\Theta$ would be constant along $q_j$, incurring worst-case error $\ge \frac{1}{2}(2r / L) = r / L > \epsilon_0 > \epsilon$ — contradiction. Hence every $q_j$ ($j=1,\dots,d$) must connect to at least 1 nonzero weight.
+- *Coordinate sensitivity lower bound*: Let $(q_0, b_0) \in \mathcal{D}$ be the center of an $r$-ball in the unconstrained region where $A u^\star(q, b) < b$ and $l < u^\star(q, b) < h$. Perturbing coordinate $q_j$ by $\pm r$ shifts $u^\star_j = -q_j / Q_{jj}$ by $\mp r / Q_{jj}$, so the variation of $u^\star$ across the segment is $2r / Q_{jj} \ge 2r / L$. If input coordinate $q_j$ had zero outgoing nonzero weights in $\Theta$, then $f_\Theta$ would be constant along $q_j$, incurring worst-case error $\ge \frac{1}{2}(2r / L) = r / L \ge \epsilon_0 > \epsilon$ — contradiction. Hence every $q_j$ ($j=1,\dots,d$) must connect to at least 1 nonzero weight.
   Similarly, let $(q_i, b_i) \in \mathcal{D}$ be the center of an $r$-ball where constraint $i$ alone is strictly active ($a_i^\top u^\star = b_i$, $\lambda_i^\star > 0$, all other constraints inactive). By KKT, $u^\star(q_i, b_i - \Delta b_i e_i) - u^\star(q_i, b_i) = -\Delta b_i \frac{Q^{-1} a_i}{a_i^\top Q^{-1} a_i}$, which has $\ell_2$-norm $|\Delta b_i| \frac{\|Q^{-1} a_i\|_2}{a_i^\top Q^{-1} a_i} \ge \frac{|\Delta b_i|}{\|a_i\|_2}$ (by Cauchy-Schwarz, $a_i^\top Q^{-1} a_i \le \|a_i\|_2 \|Q^{-1} a_i\|_2$). With $\epsilon_0 := r \min\!\big(\frac{1}{L},\, \min_i \frac{\|Q^{-1} a_i\|_2}{a_i^\top Q^{-1} a_i}\big)$, perturbing $b_i$ by $\pm r$ changes $u^\star$ by $2r \frac{\|Q^{-1} a_i\|_2}{a_i^\top Q^{-1} a_i} \ge 2\epsilon_0 > 2\epsilon$, forcing worst-case error $\ge \epsilon_0 > \epsilon$ whenever $b_i$ has zero outgoing weights. Hence every $b_i$ ($i=1,\dots,m$) must have at least 1 nonzero outgoing weight. Since the $d + m$ input columns are disjoint, $\operatorname{nnz}(\Theta) \ge d + m$. (If input and output layers are disjoint, each of the $d$ output coordinates requires $\ge 1$ incoming weight, giving $\operatorname{nnz}(\Theta) \ge 2d + m$.)
-- *Fixed-parameter Hausdorff dimension lower bound*: For fixed topology with $P = \operatorname{nnz}(\Theta)$ nonzero real weights, the parameter-to-function map $\Psi : \mathbb{R}^P \to C(\mathcal{D}, \mathbb{R}^d)$ of a ReLU/piecewise-smooth network is locally Lipschitz on bounded domains, so its image $\Psi(\mathbb{R}^P)$ is a countable union of Lipschitz images of compact cubes in $\mathbb{R}^P$ and therefore has Hausdorff dimension at most $P$. Meanwhile, $(Q_1,\dots,Q_d, b_1,\dots,b_m) \mapsto u^\star(\cdot; Q, b)$ is a bi-Lipschitz embedding of an open $(d+m)$-ball $U \subset \mathbb{R}^{d+m}$ into $C(\mathcal{D}, \mathbb{R}^d)$ (since $Q_{jj}$ is recovered from the interior Jacobian $-\partial u^\star_j / \partial q_j = Q_{jj}^{-1}$ and $b_i$ from the switching facet hyperplane $-a_i^\top Q^{-1} q = b_i$), which has Hausdorff dimension $d + m$. Containment of this image in $\Psi(\mathbb{R}^P)$ therefore forces $P \ge d + m$.
-- *Upper bound*: Direct from Theorem 1, Part 2. $\square$
+- *Upper bound*. The dual construction in Theorem 1, Part 2 uses $O(d+m)$ stored entries. Uniform accuracy requires a common iteration budget on the domain. The theorem's instance-dependent convergence statement alone gives no such budget on an unbounded input set.
 
-**Proof of Part 2 (Exponential Depth-2 Width Blow-Up on Eq. (7)).**
+### Coupled box example
+
+For $d\ge 2$ and $\gamma>0$, consider
+
+$$u^\star(q) \;=\; \arg\min_{u \in [-1, 1]^d} \; \frac{1}{2}\|u\|_2^2 + \frac{\gamma}{2}\!\left(\sum_{j=1}^d u_j\right)^{\!2} + q^\top u. \tag{7}$$
+
 Let $Q = I_d + \gamma \mathbf{1}_d \mathbf{1}_d^\top$ ($\gamma > 0$), with eigenvalues $\mu = 1$ (multiplicity $d-1$) and $L = 1 + \gamma d$ (multiplicity $1$).
-- *WSP upper bound*: On residual stream $z = [u; q; s] \in \mathbb{R}^{2d+1}$, Sub-layer 0 updates the global sum register $s \leftarrow \sum_{j=1}^d u_j$ via $s^{(k+1)} = s^{(k)} - \operatorname{ReLU}(s^{(k)}) + \operatorname{ReLU}(-s^{(k)}) + \operatorname{ReLU}(\mathbf{1}^\top u^{(k)}) - \operatorname{ReLU}(-\mathbf{1}^\top u^{(k)})$ ($4$ ReLUs: $2d + 2$ NNZ in $W_1$, $4$ NNZ in $W_2$, total $2d + 6$ NNZ). Sub-layer 1 executes exact Projected Gradient $\tilde{u}_j = (1-\eta)u_j - \eta\gamma s - \eta q_j$ with $\eta = \frac{2}{2+\gamma d}$ via Eq. (2) on $l = -\mathbf{1}, h = +\mathbf{1}$ ($4d$ ReLUs: $2d$ for $-1-u$, $2d$ for $u+1$, $4d$ for $\tilde{u}+1$, $4d$ for $\tilde{u}-1$, and $4d$ in $W_2$, total $16d$ NNZ). Grand total: $\operatorname{nnz}(\Theta_{\text{WSP}}) = 18d + 6$. By Theorem 1 Part 1, $\|u^{(K)} - u^\star\|_2 \le \rho^K \|u^{(0)} - u^\star\|_2$ with $\rho = \frac{\gamma d}{2 + \gamma d} < 1$.
-- *Exponential active-set facet construction*: Fix any subset $\mathcal{F} \subseteq \{1,\dots,d\}$ and any coordinate $i \in \mathcal{F}$. There are $\sum_{k=1}^d k \binom{d}{k} = d \cdot 2^{d-1}$ such pairs $(\mathcal{F}, i)$. Let $\mathcal{I}_+ := \{1,\dots,d\} \setminus \mathcal{F}$, and construct the explicit KKT point:
-  $$u_j^\star = \begin{cases} 1, & j \in \mathcal{I}_+ \cup \{i\}, \\ 0, & j \in \mathcal{F} \setminus \{i\}, \end{cases} \qquad \lambda_j^+ = \begin{cases} 1, & j \in \mathcal{I}_+, \\ 0, & j \in \mathcal{F}, \end{cases} \qquad \lambda^- = \mathbf{0}, \qquad q^{(\mathcal{F}, i)} := -(Q u^\star + \lambda^+).$$
-  This triple $(u^\star, \lambda^+, \lambda^-)$ satisfies all KKT conditions for Eq. (7) at $q = q^{(\mathcal{F}, i)}$, with strict complementarity at every coordinate $j \neq i$ ($\lambda_j^+ = 1 > 0$ on $\mathcal{I}_+$, $u_j^\star = 0 \in (-1, 1)$ on $\mathcal{F} \setminus \{i\}$) and boundary transition ($u_i^\star = 1, \lambda_i^+ = 0$) at coordinate $i$.
-  By continuity of the unique primal-dual solution in $q$, there exists $\delta > 0$ (explicitly $\delta = \frac{1}{2(1+\gamma d)}$ suffices) such that throughout the open ball $B_\delta(q^{(\mathcal{F}, i)})$, every $j \in \mathcal{I}_+$ stays strictly active ($u_j^\star \equiv 1$) and every $j \in \mathcal{F} \setminus \{i\}$ stays strictly free ($u_j^\star \in (-1, 1)$). Solving the reduced system on $\mathcal{F}$ (of size $k = |\mathcal{F}|$) using Sherman-Morrison $Q_{\mathcal{F}}^{-1} = I_{\mathcal{F}} - \frac{\gamma}{1 + \gamma k}\mathbf{1}_{\mathcal{F}} \mathbf{1}_{\mathcal{F}}^\top$, coordinate $i$ is free ($u_i^\star < 1$) on the half-ball $\{q' \in B_\delta : n(\mathcal{F}, i)^\top (q' - q^{(\mathcal{F}, i)}) > 0\}$ and saturated ($u_i^\star = 1$) on the complementary half-ball, where the switching hyperplane normal is:
-  $$n(\mathcal{F}, i) := Q_{\mathcal{F}}^{-1} e_i = e_i - \frac{\gamma}{1 + \gamma k}\mathbf{1}_{\mathcal{F}} \in \mathbb{R}^d.$$
-  Across this $(d-1)$-dimensional open facet $F_{\mathcal{F}, i} := B_\delta(q^{(\mathcal{F}, i)}) \cap \{q' : n(\mathcal{F}, i)^\top (q' - q^{(\mathcal{F}, i)}) = 0\}$, the Jacobian jumps by the exact rank-1 Schur-complement downdate:
-  $$\Delta J(\mathcal{F}, i) := J_{\mathcal{F}\setminus\{i\}} - J_{\mathcal{F}} = \frac{(Q_{\mathcal{F}}^{-1} e_i)(Q_{\mathcal{F}}^{-1} e_i)^\top}{e_i^\top Q_{\mathcal{F}}^{-1} e_i} = \frac{1 + \gamma k}{1 + \gamma(k-1)} \, n(\mathcal{F}, i) n(\mathcal{F}, i)^\top,$$
-  whose spectral norm satisfies
-  $$\|\Delta J(\mathcal{F}, i)\|_2 = \frac{1 + \gamma k}{1 + \gamma(k-1)}\|n(\mathcal{F}, i)\|_2^2 \ge \frac{1 + \gamma k}{1 + \gamma(k-1)}\left(\frac{1 + \gamma(k-1)}{1 + \gamma k}\right)^2 = \frac{1 + \gamma(k-1)}{1 + \gamma k} \ge \frac{1}{1 + \gamma} > 0.$$
-- *Pairwise non-collinearity of all $d \cdot 2^{d-1}$ normals*: For every $(\mathcal{F}, i)$, $\operatorname{supp}(n(\mathcal{F}, i)) = \mathcal{F}$ (since $\frac{\gamma}{1+\gamma k} > 0$ and $1 - \frac{\gamma}{1+\gamma k} = \frac{1+\gamma(k-1)}{1+\gamma k} > 0$). Thus $n(\mathcal{F}_1, i_1) \parallel n(\mathcal{F}_2, i_2) \implies \mathcal{F}_1 = \mathcal{F}_2 =: \mathcal{F}$. If $|\mathcal{F}| \ge 2$ and $i_1 \neq i_2 \in \mathcal{F}$, the ratio of entries $(i_1, i_2)$ is $-\frac{1+\gamma(k-1)}{\gamma} < -1$ for $n(\mathcal{F}, i_1)$ versus $-\frac{\gamma}{1+\gamma(k-1)} \in (-1, 0)$ for $n(\mathcal{F}, i_2)$, so they are never collinear.
-- *Depth-2 width lower bound*: The non-differentiable locus of any depth-2 ReLU network $f(q) = W_2 \operatorname{ReLU}(W_1 q + b_1) + b_2$ of width $W$ is contained in the union $\mathcal{H} = \bigcup_{r=1}^W H_r$ of at most $W$ affine hyperplanes. Because any single hyperplane $H_r$ can contain at most one of the $d \cdot 2^{d-1}$ pairwise non-parallel open facets $F_{\mathcal{F}, i}$ (two non-parallel hyperplanes intersect in codimension 2, which has empty interior inside a $(d-1)$-dimensional open facet), whenever $W < d \cdot 2^{d-1}$ there exists at least one facet $F_{\mathcal{F}, i}$ not contained in any $H_r$. Then $F_{\mathcal{F}, i} \setminus \mathcal{H}$ is a nonempty open subset of $F_{\mathcal{F}, i}$, so there exists $q_0 \in F_{\mathcal{F}, i} \setminus \mathcal{H}$ and $\delta' > 0$ such that $B_{\delta'}(q_0) \cap \mathcal{H} = \emptyset$. On $B_{\delta'}(q_0)$, $f$ is strictly affine whereas $u^\star$ has a kink of slope jump $\ge \frac{1}{1+\gamma}$ across $F_{\mathcal{F}, i}$, forcing $\sup_{B_{\delta'}(q_0)} \|f - u^\star\|_2 > 0$. Thus exact representation requires $W \ge d \cdot 2^{d-1}$. $\square$
+- *WSP upper bound*: On residual stream $z = [u; q; s] \in \mathbb{R}^{2d+1}$, Sub-layer 0 updates the global sum register $s \leftarrow \sum_{j=1}^d u_j$ via $s^{(k+1)} = s^{(k)} - \operatorname{ReLU}(s^{(k)}) + \operatorname{ReLU}(-s^{(k)}) + \operatorname{ReLU}(\mathbf{1}^\top u^{(k)}) - \operatorname{ReLU}(-\mathbf{1}^\top u^{(k)})$ ($4$ ReLUs: $2d + 2$ NNZ in $W_1$, $4$ NNZ in $W_2$, total $2d + 6$ NNZ). Sub-layer 1 executes a projected-gradient step $\tilde{u}_j = (1-\eta)u_j - \eta\gamma s - \eta q_j$ with $\eta = \frac{2}{2+\gamma d}$ via Eq. (2) on $l = -\mathbf{1}, h = +\mathbf{1}$ ($4d$ ReLUs: $2d$ for $-1-u$, $2d$ for $u+1$, $4d$ for $\tilde{u}+1$, $4d$ for $\tilde{u}-1$, and $4d$ in $W_2$, total $16d$ NNZ). Grand total: $\operatorname{nnz}(\Theta_{\text{WSP}}) = 18d + 6$. By Theorem 1 Part 1, $\|u^{(K)} - u^\star\|_2 \le \rho^K \|u^{(0)} - u^\star\|_2$ with $\rho = \frac{\gamma d}{2 + \gamma d} < 1$.
 
-**Proof of Part 3 (Exact Sharp $C^2$ Kink Error Bound $\frac{\Delta s_i^2}{16 M_2}$).**
-Fix $x_0 \in \mathcal{M}_i$ and unit normal $\nu$ across $\mathcal{M}_i$. Let $v \in \mathbb{R}^d$ be the unit vector aligned with the directional slope jump $\partial_\nu^+ u^\star(x_0) - \partial_\nu^- u^\star(x_0) = -\Delta s_i v$ (with $\Delta s_i > 0$), and define scalar slices $\phi^\star(t) := v^\top u^\star(x_0 + t\nu)$ and $\phi_\Theta(t) := v^\top f_\Theta(x_0 + t\nu)$ for $t \in [-\delta, \delta]$. On $[-\delta, \delta]$, $\phi^\star$ is piecewise affine with $\phi^\star(t) = c_0 + s_- t$ for $t \le 0$ and $\phi^\star(t) = c_0 + (s_- - \Delta s_i) t$ for $t \ge 0$, so for any $h \in (0, \delta]$:
+**Remark (Terminating kinks in depth-2 ReLU networks).** For $d=2$ and $\gamma=1$, the box QP has $Q=\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$. Its active-set kinks terminate at saturation boundaries. On the line $2q_1-q_2=-3$, write $q=(-2-t,-1-2t)$. For $-1<t<1$, the unconstrained solution is $(1,t)$. Across this segment the free Jacobian $-Q^{-1}$ changes to $\operatorname{diag}(0,-1/2)$ when $u_1$ saturates. The jump is $(2,-1)^\top(2,-1)/6$, of spectral norm $5/6$. For $t>1$, the multipliers at $(1,1)$ are $(t-1,2t-2)>0$. The solution is locally constant on both sides of the same line.
+
+A finite sum of affine ReLU hinges, even with an affine skip, has a constant Jacobian jump along each supporting line away from finitely many intersections. Grouping coincident lines adds their jumps, and other lines cannot cover an open segment. A jump of $5/6$ and a jump of zero on different open portions are incompatible. Thus no finite-width depth-2 ReLU network (one hidden layer, affine output) represents this map on the whole plane. This example gives no lower bound for approximation at positive tolerance and makes no claim for higher dimensions.
+
+See [He et al., *ReLU Deep Neural Networks and Linear Finite Elements*, Journal of Computational Mathematics 38 (2020), 502–527](https://doi.org/10.4208/jcm.1901-m2018-0160) for a related one-hidden-layer obstruction for finite elements. The calculation above is for this QP. The numerical checks count active-set facets as geometry only.
+
+**Theorem 2 (Smooth-policy error at a kink).** Suppose the restriction of $u^\star$ to a normal segment $x_0+t\nu$, $|t|\le\delta$, is affine on each side of zero with slope jump of norm $\Delta s_i>0$. Write $\mathcal M_i$ for the switching surface through $x_0$. For a $C^2$ policy with $\|D^2_\nu f_\Theta\|_\infty\le M_2$, $M_2>0$ and $\delta\ge\Delta s_i/(2M_2)$,
+
+$$\sup_{|t| \le \delta} \|f_\Theta(x_0 + t\nu) - u^\star(x_0 + t\nu)\|_2 \;\ge\; \frac{\Delta s_i^2}{16 M_2}. \tag{8}$$
+
+**Proof.** Fix $x_0 \in \mathcal{M}_i$ and unit normal $\nu$ across $\mathcal{M}_i$. Let $v \in \mathbb{R}^d$ be the unit vector aligned with the directional slope jump $\partial_\nu^+ u^\star(x_0) - \partial_\nu^- u^\star(x_0) = -\Delta s_i v$ (with $\Delta s_i > 0$), and define scalar slices $\phi^\star(t) := v^\top u^\star(x_0 + t\nu)$ and $\phi_\Theta(t) := v^\top f_\Theta(x_0 + t\nu)$ for $t \in [-\delta, \delta]$. On $[-\delta, \delta]$, $\phi^\star$ is piecewise affine with $\phi^\star(t) = c_0 + s_- t$ for $t \le 0$ and $\phi^\star(t) = c_0 + (s_- - \Delta s_i) t$ for $t \ge 0$, so for any $h \in (0, \delta]$:
 $$\phi^\star(h) - 2\phi^\star(0) + \phi^\star(-h) = -\Delta s_i \, h.$$
 Meanwhile, since $\phi_\Theta \in C^2([-\delta, \delta])$ with $|\phi_\Theta''(t)| \le \|D_\nu^2 f_\Theta(x_0 + t\nu)\|_2 \le M_2$, the second-order Taylor remainder theorem gives $\xi \in (-h, h)$ such that $|\phi_\Theta(h) - 2\phi_\Theta(0) + \phi_\Theta(-h)| = h^2 |\phi_\Theta''(\xi)| \le M_2 h^2$. Setting $\epsilon := \sup_{|t|\le\delta} \|f_\Theta(x_0 + t\nu) - u^\star(x_0 + t\nu)\|_2 \ge \sup_{|t|\le\delta} |\phi_\Theta(t) - \phi^\star(t)|$, the triangle inequality gives:
 $$\Delta s_i \, h = |\phi^\star(h) - 2\phi^\star(0) + \phi^\star(-h)| \le |\phi_\Theta(h) - 2\phi_\Theta(0) + \phi_\Theta(-h)| + 4\epsilon \le M_2 h^2 + 4\epsilon.$$
 Hence $\epsilon \ge \frac{\Delta s_i h - M_2 h^2}{4}$ for every $h \in (0, \delta]$. For $\delta \ge \frac{\Delta s_i}{2 M_2}$, maximizing over $h$ at $h^\star = \frac{\Delta s_i}{2 M_2} \in (0, \delta]$ yields the sharp lower bound:
 $$\epsilon \;\ge\; \frac{\Delta s_i^2}{16 M_2}.$$
-Sharpness is achieved identically by the quadratic spline $\phi(t) = c_0 + s_- t - \frac{M_2}{2}(t + h^\star)^2 + \frac{\Delta s_i^2}{16 M_2}$ on $[-h^\star, h^\star]$ (extended affinely outside $[-h^\star, h^\star]$), which has $\phi''(t) = -M_2$ on $[-h^\star, h^\star]$ and attains exact error $\pm \frac{\Delta s_i^2}{16 M_2}$ at $t \in \{-h^\star, 0, +h^\star\}$. $\square$
+The bound is attained on the minimal segment $[-h^\star,h^\star]$ by the scalar quadratic $\phi(t)=c_0+s_-t-\frac{M_2}{2}(t+h^\star)^2+\frac{\Delta s_i^2}{16M_2}$. This is an action-error bound. It does not imply a constraint violation. $\square$
+
+**Measured behavior of gradient descent.** These measurements are separate from Theorem 2.
+
+- *Dead units depend on layer shape.* On $[-1, 1]^n$, 25.5% of units start dead in a 1-input, 2-unit layer, 8.4% with 2 inputs and 16 units, and 0.0% with 8 inputs and 32 units. Dead units therefore do not explain the errors of the benchmark baselines.
+- *Small networks do get stuck.* Two ReLUs represent $\operatorname{clip}(x, -\frac12, \frac12)$ exactly, yet Adam finds that solution in at most 1 of 20 seeds. About half of the failures (9 of 19 at the higher learning rate) start without any dead unit.
+- *GD on the compiled architecture.* On Eq. (7) with $d = 4$ and $K = 12$ (5 seeds, 3 learning rates chosen on validation data, 4,000 Adam steps), the compiled weights reach RMSE $1.1\times10^{-4}$ with 78 nonzeros. The same loop trained with all 376 weights free reaches 0.011–0.048. Trained inside the compiled sparsity pattern it reaches 0.26–1.13. So GD does learn the loop when over-parameterized, at about 100 times the error or more; finding the *sparse* solution is what it struggles with. A larger budget may narrow the gap.
 
 ---
 
@@ -295,7 +278,7 @@ so every box certifies immediately (adaptive worst-first BaB visits no more boxe
 
 ---
 
-## 4. Theorem 4 — Zero-Forgetting Composition with Gated Units
+## 4. Theorem 4 — Base-Preserving Composition with Gated Units
 
 ### Setting
 
@@ -314,7 +297,7 @@ $$\text{(C2a)}\;\; W_{BS}\, p = \mathbf{0} \;\text{ for every reachable } p, \qq
 
 ### Statement
 
-**Theorem 4 (Zero-Forgetting Composition with Gated Units).**
+**Theorem 4 (Base-Preserving Composition with Gated Units).**
 
 1. **(Sufficiency.)** Under forward invariance, (C1) + (C2) + (C3) on $\mathcal{H}_{\text{base}}$ are sufficient for zero drift: $x_t^{\text{comp}} = x_t^{\text{base}}$ and $a_t^{\text{comp}} = a_t^{\text{base}}$ for all $t \ge 0$ and all $x_0 \in \mathcal{X}_{\text{base}}$. On trajectories that never leave $\mathcal{X}_{\text{base}}$, (C1) + (C3) already suffice.
 2. **(Necessity on $\mathcal{X}_{\text{base}}$, with $\mathcal{H} = \mathcal{H}_{\text{base}}$.)** Suppose the drift is zero on every trajectory from $\mathcal{X}_{\text{base}}$ and $U$ is injective.
@@ -388,8 +371,8 @@ Assume $R \ge \max\!\big(\|z^{(0)} - z^\star\|_2,\, \frac{\varepsilon_{\text{qua
    $$\|\hat{z}^\star - z^\star\|_2 \;\le\; \frac{\varepsilon_{\text{quant}}}{1 - \rho}, \qquad r_{\text{KKT}}(\hat{z}^{(K)}) \;\le\; \frac{1 + \rho}{\alpha}\left(\rho^K \|z^{(0)} - z^\star\|_2 + \frac{1 - \rho^K}{1 - \rho}\,\varepsilon_{\text{quant}}\right), \tag{17}$$
    and in Dual-PG the quantized primal control $\hat{u}^{(K)} = \hat{u}(\hat{\lambda}^{(K)})$ obeys
    $$\|\hat{u}^{(K)} - u^\star\|_2 \;\le\; \varepsilon_u + \frac{\|A Q^{-1/2}\|_2}{\sqrt{\mu}}\left(\rho_{\text{dual}}^K \|\lambda^{(0)} - \lambda^\star\|_2 + \frac{1 - \rho_{\text{dual}}^K}{1 - \rho_{\text{dual}}}\,\varepsilon_{\text{quant}}^{\text{DPG}}\right). \tag{18}$$
-3. **(Exact Zero-Violation Conservative Rounding & Why Bounded Dynamic Range + W8-B16 Masked Matter)**:
-   Rounding box upper limits **downward** ($\hat{h}_j = \lfloor h_j \rfloor_{\text{fp16}} \le h_j$) and lower limits **upward** ($\hat{l}_j = \lceil l_j \rceil_{\text{fp16}} \ge l_j$) guarantees **exact anytime box feasibility $\hat{u}^{(K)} \in [l, h]$ (0% violation) even in INT8 W8-B16**. Directed rounding can err by up to $2u_{16}$ instead of $u_{16}$, so Eqs. (14)–(18) then hold with $2u_{16}$ in the $l, h$ terms. Conversely, naive W8-B8 (quantizing biases to 8 bits and mixing $M_{\text{mask}}$ into regular rows) amplifies $\varepsilon_{\text{quant}}$ by $O(\frac{M_{\text{mask}}}{254} / u_{16})$ — explaining both why `LoopedWSP` ($\max|w| = 2\times 10^{10}$) overflows fixed-point arithmetic and why naive W8-B8 drops to 10% success while W8-B16 Masked preserves 100% success in 844 B ROM.
+3. **Conservative rounding of box limits.**
+   For finite, representable bounds, round each upper limit downward and each lower limit upward. If $\hat{l}_j\le\hat{h}_j$ and the returned action is clamped to the rounded box, then $\hat{u}^{(K)}\in[\hat l,\hat h]\subseteq[l,h]$. This gives no bound on the coupled residual $A\hat u^{(K)}-b$. Under the stated floating-point error model, directed rounding can err by up to $2u_{16}$, so use $2u_{16}$ in the $l,h$ terms of Eqs. (14)–(18).
 
 ---
 

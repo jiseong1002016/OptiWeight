@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "optiweight"
 version = "0.1.0a1"
-description = "OptiWeight: Analytical Weight-Space Compilation for Optimal Lightweight Neural Control"
+description = "OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

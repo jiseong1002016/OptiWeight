@@ -124,22 +124,34 @@ def test_reference_solver_check_can_fail(monkeypatch) -> None:
 
 
 # =============================================================================
-# Theorem 2: Minimal NNZ Bounds & Separation from Depth-2 and Smooth Policies
 # =============================================================================
-def test_theorem2_coordinate_sensitivity_and_exponential_facets(results) -> None:
+def test_coordinate_sensitivity_and_active_set_facets(results) -> None:
     res = results["theorem_2"]
     assert res["passed"], f"Theorem 2 had {res['violations']} violations"
     assert res["coord_sensitivity_lb"]["passed"]
 
-    for row in res["exponential_facet_separation"]:
+    for row in res["active_set_facets"]:
         d = row["d"]
         assert row["passed"]
-        assert row["depth2_min_width_d_2pow_dm1"] == d * (2 ** (d - 1))
+        assert row["facet_count"] == d * (2 ** (d - 1))
         assert row["wsp_nnz_18d_plus_6"] == 18 * d + 6
         assert row["max_pairwise_abs_cosine"] < 1.0 - 1e-4
         assert row["max_jacobian_jump_err"] < 1e-5
         assert row["min_jump_norm"] >= row["jump_norm_lower_bound"] - 1e-12
         assert row["wsp_qp_err"] < 1e-8
+
+
+@pytest.mark.parametrize("t, jump", [(0.0, 5 / 6), (2.0, 0.0)])
+def test_box_qp_kink_terminates_at_saturation(t: float, jump: float) -> None:
+    Q = np.array([[2.0, 1.0], [1.0, 2.0]])
+    q = np.array([-2 - t, -1 - 2 * t])
+    normal = np.array([2.0, -1.0]) / math.sqrt(5)
+    h = 1e-5
+    box = np.ones(2)
+    left, center, right = (
+        vb.solve_box_qp_exact(Q, q + step * normal, -box, box) for step in (-h, 0.0, h)
+    )
+    assert np.linalg.norm(right - 2 * center + left) / h == pytest.approx(jump, abs=1e-8)
 
 
 def test_theorem2_c2_kink_bound(results) -> None:
@@ -155,7 +167,7 @@ def test_theorem2_c2_kink_bound(results) -> None:
 def test_theorem2_gd_controls_are_honest_measurements(results) -> None:
     """The controls must use default initialisation and tuned, seeded training. No outcome is required of GD."""
     res = results["theorem_2"]
-    assert "Architectural Separation" in res["theorem"]
+    assert "Smooth-policy error at a kink" in res["theorem"]
     assert res["gd_dead_relu_basin"]["init"] == "torch.nn.Linear default"
     assert res["gd_dead_relu_basin"]["neurons_tested"] == 2 * res["gd_dead_relu_basin"]["seeds_tested"]
     assert "wsp_exact_mse" not in json.dumps(res), "constants must not be stored as measurements"
@@ -203,7 +215,6 @@ def test_theorem3_2d_bab_certification_complexity_and_zero_false_safe(results) -
 
 
 # =============================================================================
-# Theorem 4: Exact Zero-Forgetting Orthogonal Null-Space Composition
 # =============================================================================
 def test_theorem4_exact_zero_drift_override_and_spectral_bound(results) -> None:
     res = results["theorem_4"]
@@ -216,7 +227,7 @@ def test_theorem4_exact_zero_drift_override_and_spectral_bound(results) -> None:
     assert svd_info["sigma_max_composed"] <= svd_info["pythagorean_bound"] + 1e-12
     assert svd_info["restricted_sv_diff"] < 1e-12
 
-    zf = res["exact_zero_forgetting"]
+    zf = res["base_preservation"]
     assert zf["passed"]
     assert zf["max_action_drift_linf"] == 0.0
     assert zf["max_closed_loop_state_drift_l2"] == 0.0
@@ -365,7 +376,11 @@ def test_documents_state_corrected_claims_and_measured_numbers(name: str) -> Non
     text = (THEORY_DIR / name).read_text(encoding="utf-8")
     for phrase in RETRACTED:
         assert phrase not in text, phrase
-    assert "Architectural Separation from Depth-2 and Smooth Policies" in text
+    assert "Remark (Terminating kinks in depth-2 ReLU networks)" in text
+    assert "no finite-width depth-2 ReLU network" in text
+    assert "5/6" in text and "He et al." in text and "2020" in text
+    assert "Smooth-policy error at a kink" in text
+    assert "Width Blow-Up" not in text
     assert re.search(r"forward[- ]invarian", text)
     res = json.loads(vb.RESULTS_PATH.read_text(encoding="utf-8"))["results"]
     over, cond = res["theorem_1"]["overconstrained_m_gt_d"], res["theorem_4"]["condition_tests"]

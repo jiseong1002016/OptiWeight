@@ -1,12 +1,12 @@
 """Declarative specifications and YAML/JSON serialization for `wsp_compile`.
 
-Defines four optimal-control specification dataclasses that can be analytically
-compiled into minimal-NNZ exact-equivalent standard neural networks without
+Defines four control specification dataclasses that can be analytically
+compiled into sparse standard neural networks without
 gradient descent:
   1. EllipticQPSpec      — Convex/elliptic friction-cone + pressure-cap grasp QP
   2. MultiCBFSpec        — Multi-barrier Control Barrier Function QP
   3. HybridGateSpec      — Piecewise-affine / hysteresis stiffness-switch automaton
-  4. NullSpacePatchSpec  — Orthogonal null-space safety/adaptation patch (GRU/MLP)
+  4. NullSpacePatchSpec  — Gated policy extension (GRU/MLP)
 """
 from __future__ import annotations
 
@@ -412,11 +412,10 @@ class HybridGateSpec:
 
 
 # ---------------------------------------------------------------------------
-# 4. Orthogonal Null-Space Safety / Adaptation Patch (GRU / MLP)
 # ---------------------------------------------------------------------------
 @dataclass
 class NullSpacePatchRule:
-    """One declarative reflex rule injected into the orthogonal null-space.
+    """One declarative reflex rule in a reserved or appended unit.
 
     Triggers when trigger_weights^T x + trigger_bias > 0.
     Guaranteed inactive (exact 0.000000 drift) whenever
@@ -441,7 +440,7 @@ class NullSpacePatchRule:
 
 @dataclass
 class NullSpacePatchSpec:
-    """Declarative spec for orthogonal null-space patching of a trained GRU or MLP."""
+    """Declarative spec for gated rules on a trained GRU or MLP."""
 
     name: str = "nullspace_safety_patch"
     target_arch: str = "gru"  # "gru" or "mlp"
@@ -657,7 +656,7 @@ def default_hybrid_gate_spec() -> HybridGateSpec:
 
 
 def default_nullspace_patch_spec(target_arch: str = "gru") -> NullSpacePatchSpec:
-    """T4: Orthogonal null-space safety/adaptation patch with exact 0.000000 inactive drift.
+    """T4: Gated safety rules for a frozen base with inactive-region drift checks.
 
     Input x in R^8:
       x[0..4]: nominal proprioceptive/tracking features in [-0.5, 0.5]

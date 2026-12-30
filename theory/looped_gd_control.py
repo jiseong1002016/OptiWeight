@@ -1,7 +1,7 @@
-"""Controls for Theorem 2: what gradient descent does with the compiled architecture itself.
+"""Measured training controls for the coupled box QP in Section 2.
 
-Theorem 2 separates architectures. It says nothing about training a looped network, so this file
-measures that directly: same loop, same loop count, same nonzero pattern, trained from random weights.
+The smooth-policy bound does not predict the result of training a looped ReLU network.
+We train the same loop count and sparsity pattern from random weights.
 It also measures dead ReLUs under PyTorch's default initialisation instead of a chosen one.
 """
 from __future__ import annotations

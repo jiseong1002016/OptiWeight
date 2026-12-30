@@ -394,7 +394,7 @@ class CompiledDualPGNet:
 
 
 class CompiledCoupledBoxPGNet:
-    """Exact 18d + 6 NNZ Looped ReLU solver for Theorem 2 Part 2 coupled QP Q = I + gamma 1 1^T on [-1, 1]^d."""
+    """Looped ReLU solver with 18d + 6 NNZ for the coupled QP Q = I + gamma 1 1^T on [-1, 1]^d."""
 
     def __init__(self, d: int, gamma: float) -> None:
         self.d = d
@@ -752,7 +752,7 @@ def verify_theorem1() -> Dict[str, Any]:
     violations += int(not overconstrained["passed"])
 
     return {
-        "theorem": "Theorem 1 (Exact Analytical Compilation & Geometric Contraction)",
+        "theorem": "Theorem 1 (Solver iteration encoding & Geometric Contraction)",
         "violations": violations,
         "passed": violations == 0,
         "box_pg": box_results,
@@ -764,7 +764,6 @@ def verify_theorem1() -> Dict[str, Any]:
 
 
 # =============================================================================
-# Verification 2: Theorem 2 (NNZ Bounds, Depth-2 and Smooth Separation, GD Controls)
 # =============================================================================
 def verify_theorem2() -> Dict[str, Any]:
     violations = 0
@@ -789,7 +788,6 @@ def verify_theorem2() -> Dict[str, Any]:
     if not coord_lb_ok:
         violations += 1
 
-    # --- 2b. Exponential Depth-2 Facet Separation (d in {2,3,4,5,6}, gamma = 0.5) ---
     gamma = 0.5
     facet_results: List[Dict[str, Any]] = []
     for d in [2, 3, 4, 5, 6]:
@@ -875,9 +873,8 @@ def verify_theorem2() -> Dict[str, Any]:
         facet_results.append(
             {
                 "d": d,
-                "depth2_min_width_d_2pow_dm1": expected_facets,
+                "facet_count": expected_facets,
                 "wsp_nnz_18d_plus_6": wsp_net.count_nnz(),
-                "separation_ratio_W_over_NNZ": expected_facets / wsp_net.count_nnz(),
                 "max_pairwise_abs_cosine": max_abs_cos,
                 "max_jacobian_jump_err": max_jac_err,
                 "min_jump_norm": min_jump_norm,
@@ -953,7 +950,7 @@ def verify_theorem2() -> Dict[str, Any]:
     looped = looped_gd_control.looped_gd_control(CompiledCoupledBoxPGNet(4, gamma))
 
     return {
-        "theorem": "Theorem 2 (Minimal NNZ Complexity & Architectural Separation from Depth-2 and Smooth Policies)",
+        "theorem": "Theorem 2 (Smooth-policy error at a kink), sparse storage and active-set geometry",
         "violations": violations,
         "passed": violations == 0,
         "coord_sensitivity_lb": {
@@ -962,7 +959,7 @@ def verify_theorem2() -> Dict[str, Any]:
             "min_b_shift": min_b_shift,
             "passed": coord_lb_ok,
         },
-        "exponential_facet_separation": facet_results,
+        "active_set_facets": facet_results,
         "c2_kink_lower_bound": c2_results,
         "gd_dead_relu_basin": {**clamp, "lower_learning_rate": clamp_slow},  # key kept for existing readers
         "default_init_dead_relus": looped_gd_control.default_init_dead_relus(),
@@ -1275,7 +1272,6 @@ def verify_theorem3() -> Dict[str, Any]:
 
 
 # =============================================================================
-# Verification 4: Theorem 4 (Exact Zero-Forgetting Orthogonal Null-Space Comp.)
 # =============================================================================
 class BaseAndComposedGRU(nn.Module):
     """Standard nn.GRU + linear readout + tanh container matching ProprioGRUNet."""
@@ -1498,7 +1494,7 @@ def verify_theorem4() -> Dict[str, Any]:
         )
 
     return {
-        "theorem": "Theorem 4 (Zero-Forgetting Composition with Gated Units)",
+        "theorem": "Theorem 4 (Base-Preserving Composition with Gated Units)",
         "violations": violations,
         "passed": violations == 0,
         "svd_null_space": {
@@ -1513,7 +1509,7 @@ def verify_theorem4() -> Dict[str, Any]:
             "restricted_sv_diff": sv_restricted_diff,
             "passed": spectral_ok,
         },
-        "exact_zero_forgetting": {
+        "base_preservation": {
             "seeds": 10,
             "ticks_per_seed": 100,
             "max_action_drift_linf": max_base_act_drift,

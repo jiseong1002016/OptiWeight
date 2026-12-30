@@ -1,7 +1,7 @@
-"""OptiWeight: Analytical Weight-Space Compilation for Optimal Lightweight Neural Control.
+"""OptiWeight: Lightweight Weight-Space Programming Infrastructure for Control Specifications.
 
-Compiles declarative mathematical optimal-control specifications directly into
-minimal-NNZ, exact-equivalent standard neural networks (PyTorch `nn.Module` +
+Compiles declarative mathematical control specifications directly into
+sparse standard neural networks (PyTorch `nn.Module` +
 sparse CSR + zero-dependency FP32 / INT8 W8-B16 C++17 headers) with ZERO
 gradient descent, followed by automatic checks: output bounds over an input box,
 and sampled tests of the coupled constraints.
